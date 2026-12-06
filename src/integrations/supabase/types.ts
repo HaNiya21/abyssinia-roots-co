@@ -32,6 +32,7 @@ export type Database = {
           province: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address1: string
           address2?: string | null
@@ -88,6 +89,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -124,6 +126,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -165,6 +168,7 @@ export type Database = {
           usage_limit: number | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           applies_to?: string
           code: string
@@ -209,6 +213,7 @@ export type Database = {
           source_type: Database["public"]["Enums"]["fulfillment_source_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           config?: Json | null
           created_at?: string
@@ -238,10 +243,11 @@ export type Database = {
           id: string
           order_id: string | null
           order_number: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -250,7 +256,7 @@ export type Database = {
           id?: string
           order_id?: string | null
           order_number?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed?: boolean
           updated_at?: string
         }
@@ -262,7 +268,7 @@ export type Database = {
           id?: string
           order_id?: string | null
           order_number?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed?: boolean
           updated_at?: string
         }
@@ -286,6 +292,7 @@ export type Database = {
           updated_at: string
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           location?: string | null
@@ -335,6 +342,7 @@ export type Database = {
           variant_id: string | null
           variant_title: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fulfillment_source_id?: string | null
@@ -431,6 +439,7 @@ export type Database = {
           total: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           billing_address?: Json | null
           created_at?: string
@@ -495,6 +504,7 @@ export type Database = {
           created_at: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           collection_id: string
           created_at?: string
@@ -531,6 +541,7 @@ export type Database = {
           product_id: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           alt_text?: string | null
           created_at?: string
@@ -578,6 +589,7 @@ export type Database = {
           weight: number | null
           weight_unit: string | null
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           compare_at_price?: number | null
@@ -660,6 +672,7 @@ export type Database = {
           weight: number | null
           weight_unit: string | null
         }
+        ComputedFields: never
         Insert: {
           barcode?: string | null
           category_id?: string | null
@@ -737,6 +750,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accepts_marketing?: boolean
           created_at?: string
@@ -768,6 +782,7 @@ export type Database = {
           profile_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           product_id: string
@@ -809,6 +824,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -855,6 +871,7 @@ export type Database = {
           product_id: string
           profile_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
