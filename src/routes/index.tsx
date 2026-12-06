@@ -3,6 +3,9 @@ import { CollectionCard } from "@/components/CollectionCard";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Truck, ShieldCheck, Leaf } from "lucide-react";
+import welcomeDoormatImg from "@/assets/design-drafts/welcome-doormat.jpg.asset.json";
+import peaceDoormatImg from "@/assets/design-drafts/peace-doormat.jpg.asset.json";
+import ourHomeDoormatImg from "@/assets/design-drafts/our-home-doormat.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -28,6 +31,12 @@ const featuredProducts = [
   { id: "2", handle: "wheel-toy-tee", title: "ተሽከርካሪ Wheel Toy Tee", price: 24.99, image: "/images/products/wheel-toy-tee.jpg", badge: "New" },
   { id: "3", handle: "clapping-game-tee", title: "ጨዋታ Clapping Game Tee", price: 24.99, image: "/images/products/clapping-game-tee.jpg" },
   { id: "4", handle: "biy-marbles-tee", title: "ብይ Marbles Tee", price: 24.99, image: "/images/products/kids-marbles-tee.jpg" },
+];
+
+const doormatProducts = [
+  { id: "dm-1", handle: "welcome-doormat", title: "እንኳን ደህና መጡ Welcome Doormat", price: 34.99, image: welcomeDoormatImg.url, badge: "New" },
+  { id: "dm-2", handle: "peace-doormat", title: "ሰላም Peace Doormat", price: 34.99, image: peaceDoormatImg.url, badge: "New" },
+  { id: "dm-3", handle: "our-home-doormat", title: "ቤታችን Our Home Doormat", price: 34.99, image: ourHomeDoormatImg.url, badge: "New" },
 ];
 
 function HomePage() {
@@ -111,6 +120,24 @@ function HomePage() {
               <ProductCard key={product.id} {...product} />
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Doormats section */}
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="font-serif text-3xl font-semibold md:text-4xl">Amharic Doormats</h2>
+            <p className="mt-3 text-muted-foreground">Welcome guests with Ethiopian heritage and script right at your door.</p>
+          </div>
+          <Button asChild variant="outline">
+            <Link to="/collections/$handle" params={{ handle: "doormats" }}>View Doormats</Link>
+          </Button>
+        </div>
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {doormatProducts.map((product) => (
+            <ProductCard key={product.id} {...product} />
+          ))}
         </div>
       </section>
 

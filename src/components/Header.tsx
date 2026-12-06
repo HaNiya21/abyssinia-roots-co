@@ -12,6 +12,7 @@ const navLinks = [
   { label: "Apparel", to: "/collections/apparel" },
   { label: "Hats & Bags", to: "/collections/hats-bags" },
   { label: "Home & Living", to: "/collections/home-living" },
+  { label: "Doormats", to: "/collections/doormats" },
   { label: "Amharic", to: "/collections/amharic-collection" },
   { label: "Gifts", to: "/collections/ethiopian-culture-gifts" },
 ];
