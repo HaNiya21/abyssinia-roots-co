@@ -55,7 +55,8 @@ export const getProductByHandle = createServerFn({ method: "GET" })
       .eq("status", "active")
       .single();
     if (error) throw new Error(error.message);
-    return product;
+    const { credentialsReady } = await import("./purchasing.server");
+    return { ...product, purchasingAvailable: credentialsReady() };
   });
 
 export const searchProducts = createServerFn({ method: "GET" })

@@ -1,4 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { checkPurchase } from "@/lib/purchasing.functions";
 
 export interface CartItem {
   id: string;
@@ -13,7 +16,7 @@ export interface CartItem {
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, "id">) => void;
+  addItem: (item: Omit<CartItem, "id">) => Promise<void>;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
@@ -28,6 +31,8 @@ const STORAGE_KEY = "abyssinia-cart";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const check = useServerFn(checkPurchase);
+  const purchaseCheck = useMutation({ mutationFn: check });
 
   useEffect(() => {
     try {
@@ -43,7 +48,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
 
-  const addItem = (item: Omit<CartItem, "id">) => {
+  const addItem = async (item: Omit<CartItem, "id">) => {
+    await purchaseCheck.mutateAsync({ data: { productId: item.productId, ...(item.variantId ? { variantId: item.variantId } : {}) } });
     setItems((prev) => {
       const existing = prev.find(
         (i) => i.productId === item.productId && i.variantId === item.variantId

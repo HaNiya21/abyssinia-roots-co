@@ -62,6 +62,8 @@ export const createOrder = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
 
     // Generate order number: ORD-YYYYMMDD-XXXX
+    const { assertPurchasable } = await import("./purchasing.server");
+    await assertPurchasable(data.items);
     const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     const randomPart = Math.floor(1000 + Math.random() * 9000);
     const orderNumber = `ORD-${datePart}-${randomPart}`;

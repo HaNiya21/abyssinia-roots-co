@@ -11,3 +11,4 @@
 - Product variants store size in option1 and fabric color in option2; each variant's supplier_product_code must be the exact Inkthreadable color+size code, because orders are sent to production with that code.
 - Store new color previews in product_images with alt_text `Color: <fabric color>`; resolve them before legacy handle maps so catalog additions need no hardcoded preview entries.
 - Store new catalog artwork and previews as CDN assets with committed src/assets/design-drafts pointers to keep binaries out of Git.
+- Centralize purchase eligibility in purchasing.ts and validate it through purchasing.server.ts for cart additions and both checkout paths, so browser state cannot bypass availability rules. Expose only readiness booleans, never credentials.

@@ -34,6 +34,8 @@ const placeGuestOrderSchema = z.object({
 export const placeGuestOrder = createServerFn({ method: "POST" })
   .inputValidator((input) => placeGuestOrderSchema.parse(input))
   .handler(async ({ data }) => {
+    const { assertPurchasable } = await import("./purchasing.server");
+    await assertPurchasable(data.items);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Re-price from the catalogue so the client cannot dictate the amount.

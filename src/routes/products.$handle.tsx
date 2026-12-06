@@ -7,6 +7,7 @@ import { getProductByHandle } from "@/lib/products.functions";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { defaultImageColor, imageForColor } from "@/lib/product-images";
+import { purchaseAllowed } from "@/lib/purchasing";
 
 const productQuery = (handle: string) =>
   queryOptions({
@@ -154,8 +155,12 @@ function ProductPage() {
   const price = Number(variant?.price ?? product.price ?? 0);
   const compareAt = product.compare_at_price ? Number(product.compare_at_price) : undefined;
 
-  const handleAdd = () => {
-    addItem({
+  const canPurchase = purchaseAllowed(product.purchasingAvailable, handle, variant?.option2);
+  const [adding, setAdding] = useState(false);
+  const handleAdd = async () => {
+    setAdding(true);
+    try {
+    await addItem({
       productId: product.id,
       variantId: variant?.id,
       title: product.title,
@@ -165,6 +170,11 @@ function ProductPage() {
       image: activeImage,
     });
     toast.success(`${product.title} added to your cart`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to add this item.");
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -267,13 +277,15 @@ function ProductPage() {
                 <Plus className="h-4 w-4" />
               </button>
             </div>
-            <Button size="lg" className="flex-1" onClick={handleAdd}>
-              Add to Cart — ${(price * quantity).toFixed(2)}
+            <Button size="lg" className="flex-1" onClick={handleAdd} disabled={!canPurchase || adding}>
+              {adding ? "Checking availability…" : !canPurchase ? "Unavailable to purchase" : `Add to Cart — $${(price * quantity).toFixed(2)}`}
             </Button>
             <Button size="lg" variant="outline" aria-label="Add to wishlist">
               <Heart className="h-5 w-5" />
             </Button>
           </div>
+
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{product.purchasingAvailable ? "This color is preview only. Choose Midnight Blue, Natural Raw, or Heather Grey to purchase." : "Purchasing is temporarily unavailable. You can still browse all designs and colors."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />
