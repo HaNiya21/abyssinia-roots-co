@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useCart } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -9,37 +9,21 @@ export const Route = createFileRoute("/cart")({
     meta: [
       { title: "Shopping Cart | Abyssinia Roots & Co." },
       { name: "description", content: "Review your Abyssinia Roots & Co. cart and proceed to checkout." },
+      { property: "og:title", content: "Shopping Cart | Abyssinia Roots & Co." },
+      { property: "og:description", content: "Review your selected designs, fabric colors and sizes." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });
 
-interface CartItem {
-  id: string;
-  title: string;
-  variant: string;
-  price: number;
-  quantity: number;
-  image: string;
-}
-
-const initialItems: CartItem[] = [
-  { id: "1", title: "Habesha Heritage Tee", variant: "Earth / M", price: 38, quantity: 1, image: "/images/products/tee-1.jpg" },
-  { id: "2", title: "Amharic Script Cap", variant: "Black / One Size", price: 32, quantity: 2, image: "/images/products/cap-1.jpg" },
-];
-
 function CartPage() {
-  const [items, setItems] = useState(initialItems);
+  const { items, updateQuantity, removeItem, subtotal } = useCart();
 
   const updateQty = (id: string, delta: number) => {
-    setItems((prev) =>
-      prev
-        .map((item) => (item.id === id ? { ...item, quantity: Math.max(0, item.quantity + delta) } : item))
-        .filter((item) => item.quantity > 0)
-    );
+    const item = items.find((entry) => entry.id === id);
+    if (item) updateQuantity(id, item.quantity + delta);
   };
-
-  const removeItem = (id: string) => setItems((prev) => prev.filter((item) => item.id !== id));
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-8">
@@ -60,7 +44,7 @@ function CartPage() {
                 <div className="flex flex-1 flex-col justify-between">
                   <div>
                     <h3 className="font-medium">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground">{item.variant}</p>
+                    <p className="text-sm text-muted-foreground">{item.variantTitle}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center rounded-md border border-border">

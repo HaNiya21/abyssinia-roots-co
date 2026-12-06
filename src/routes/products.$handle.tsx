@@ -6,6 +6,7 @@ import { Heart, Minus, Plus, Star, Truck } from "lucide-react";
 import { getProductByHandle } from "@/lib/products.functions";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
+import { defaultImageColor, imageForColor } from "@/lib/product-images";
 
 const productQuery = (handle: string) =>
   queryOptions({
@@ -134,7 +135,7 @@ function ProductPage() {
   }, [variants]);
 
   const [quantity, setQuantity] = useState(1);
-  const [color, setColor] = useState<string | undefined>(colors[0]);
+  const [color, setColor] = useState<string | undefined>(() => defaultImageColor(product.product_images ?? [], colors));
   const sizes = useMemo(
     () => (colors.length ? variants.filter((v) => v.option2 === color) : variants),
     [variants, colors, color]
@@ -145,8 +146,8 @@ function ProductPage() {
   // Show the photo of the selected fabric color when one exists.
   useEffect(() => {
     const mock = color ? COLOR_MOCKUPS[handle]?.[color] : undefined;
-    setActiveImage(mock ?? images[0]);
-  }, [color, handle, images]);
+    setActiveImage(imageForColor(product.product_images ?? [], color, mock ?? images[0]));
+  }, [color, handle, images, product.product_images]);
 
   const variant =
     sizes.find((v) => (v.option1 ?? v.title) === size) ?? sizes[0] ?? variants[0];
@@ -171,7 +172,7 @@ function ProductPage() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
-            <img src={activeImage} alt={product.title} className="h-full w-full object-cover" />
+            <img src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className="h-full w-full object-cover" />
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {images.map((img: string) => (
