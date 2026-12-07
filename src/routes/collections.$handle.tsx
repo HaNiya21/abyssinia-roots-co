@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProductCard } from "@/components/ProductCard";
 import { getCollectionByHandle } from "@/lib/collections.functions";
+import { activeCollectionProducts } from "@/lib/catalog";
 
 export const Route = createFileRoute("/collections/$handle")({
   component: CollectionPage,
@@ -17,38 +18,28 @@ export const Route = createFileRoute("/collections/$handle")({
   }),
 });
 
-const collectionImages: Record<string, string> = {
-  apparel: "/images/collections/apparel.jpg",
-  "hats-bags": "/images/collections/hats-bags.jpg",
-  "home-living": "/images/collections/home-living.jpg",
-  "amharic-collection": "/images/collections/amharic.jpg",
-  "ethiopian-culture-gifts": "/images/collections/gifts.jpg",
-};
-
 type ProductRow = {
   id: string;
   title: string;
   handle: string;
   price: number;
+  status: string;
   compare_at_price: number | null;
   product_images?: { url: string; position: number | null }[];
 };
 
 function CollectionPage() {
-  const { handle } = Route.useParams();
   const collection = Route.useLoaderData() as any;
 
-  const products: ProductRow[] = (collection?.product_collections ?? [])
-    .map((pc: any) => pc.products)
-    .filter(Boolean);
+  const products = activeCollectionProducts<ProductRow>(collection?.product_collections ?? []);
 
   const image =
-    collection?.image_url ?? collectionImages[handle] ?? "/images/collections/apparel.jpg";
+    collection?.image ?? products[0]?.product_images?.[0]?.url;
 
   return (
     <div>
       <div className="relative h-64 md:h-80">
-        <img src={image} alt={collection?.title ?? "Collection"} className="h-full w-full object-cover" />
+        {image && <img src={image} alt={collection?.title ?? "Collection"} fetchPriority="high" width={1280} height={320} className="h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-black/40" />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white">
           <h1 className="font-serif text-3xl font-semibold md:text-5xl">{collection?.title ?? "Collection"}</h1>
@@ -82,7 +73,7 @@ function CollectionPage() {
                   title={product.title}
                   price={Number(product.price)}
                   compareAtPrice={product.compare_at_price}
-                  image={img ?? "/images/products/tee-1.jpg"}
+                  {...(img ? { image: img } : {})}
                 />
               );
             })}

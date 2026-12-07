@@ -26,11 +26,11 @@ type LoadedProduct = {
   product_images?: { url: string; position: number | null }[] | null;
 };
 
-function primaryImage(product: LoadedProduct): string {
+function primaryImage(product: LoadedProduct): string | undefined {
   const images = [...(product.product_images ?? [])].sort(
     (a, b) => (a.position ?? 0) - (b.position ?? 0),
   );
-  return images[0]?.url ?? "/images/products/tee-1.jpg";
+  return images[0]?.url;
 }
 
 function ShopPage() {
@@ -61,7 +61,7 @@ function ShopPage() {
               product.compare_at_price != null ? Number(product.compare_at_price) : null
             }
 
-            image={primaryImage(product)}
+            {...(primaryImage(product) ? { image: primaryImage(product)! } : {})}
           />
         ))}
       </div>

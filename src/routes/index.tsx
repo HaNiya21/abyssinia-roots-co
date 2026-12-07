@@ -5,26 +5,26 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Truck, ShieldCheck, Leaf } from "lucide-react";
 import welcomeDoormatImg from "@/assets/design-drafts/welcome-doormat.jpg.asset.json";
 import peaceDoormatImg from "@/assets/design-drafts/peace-doormat.jpg.asset.json";
+import { listCollections } from "@/lib/collections.functions";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import ourHomeDoormatImg from "@/assets/design-drafts/our-home-doormat.jpg.asset.json";
+
+const collectionsQuery = queryOptions({ queryKey: ["storefront-collections"], queryFn: () => listCollections() });
 
 export const Route = createFileRoute("/")({
   component: HomePage,
+  loader: ({ context }) => context.queryClient.ensureQueryData(collectionsQuery),
   head: () => ({
     meta: [
       { title: "Abyssinia Roots & Co. | Premium Ethiopian-Inspired Lifestyle" },
       { name: "description", content: "Discover premium Ethiopian-inspired apparel, accessories, and home goods. Rooted in heritage, designed for today." },
       { property: "og:title", content: "Abyssinia Roots & Co. | Premium Ethiopian-Inspired Lifestyle" },
       { property: "og:description", content: "Discover premium Ethiopian-inspired apparel, accessories, and home goods." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
-
-const collections = [
-  { handle: "apparel", title: "Apparel", description: "Tees, hoodies & sweatshirts", image: "/images/collections/apparel.jpg" },
-  { handle: "hats-bags", title: "Hats & Bags", description: "Caps, totes & accessories", image: "/images/collections/hats-bags.jpg" },
-  { handle: "home-living", title: "Home & Living", description: "Mugs, posters & decor", image: "/images/collections/home-living.jpg" },
-  { handle: "amharic-collection", title: "Amharic Collection", description: "Script & expression", image: "/images/collections/amharic.jpg" },
-];
 
 const featuredProducts = [
   { id: "1", handle: "gemed-jump-rope-tee", title: "ገመድ Jump Rope Tee", price: 24.99, image: "/images/products/jump-rope-tee.jpg", badge: "New" },
@@ -40,12 +40,17 @@ const doormatProducts = [
 ];
 
 function HomePage() {
+  const { data: catalogCollections } = useSuspenseQuery(collectionsQuery);
+  const collections = catalogCollections.filter((collection) => ["apparel", "hats-bags", "home-living", "amharic-collection"].includes(collection.handle));
   return (
     <div>
       {/* Hero */}
       <section className="relative h-[70vh] min-h-[500px]">
         <img
-          src="/images/hero.jpg"
+          src="/images/products/wheel-toy-tee.jpg"
+          fetchPriority="high"
+          width={1200}
+          height={1600}
           alt="Abyssinia Roots & Co. hero"
           className="absolute inset-0 h-full w-full object-cover"
         />
@@ -100,7 +105,7 @@ function HomePage() {
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {collections.map((collection) => (
-            <CollectionCard key={collection.handle} {...collection} />
+            <CollectionCard key={collection.handle} handle={collection.handle} title={collection.title} description={collection.description ?? ""} image={collection.image ?? ""} />
           ))}
         </div>
       </section>
@@ -145,8 +150,9 @@ function HomePage() {
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6 lg:px-8">
         <div className="grid items-center gap-10 overflow-hidden rounded-2xl bg-coffee text-coffee-foreground md:grid-cols-2">
           <img
-            src="/images/collections/gifts.jpg"
-            alt="Ethiopian coffee ceremony"
+            src={welcomeDoormatImg.url}
+            alt="Welcome Doormat"
+            loading="lazy"
             className="h-80 w-full object-cover md:h-full"
           />
           <div className="p-8 md:p-12">

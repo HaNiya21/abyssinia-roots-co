@@ -63,7 +63,7 @@ export function Header() {
         {/* Actions */}
         <div className="flex items-center gap-1 md:gap-2">
           <Button variant="ghost" size="icon" aria-label="Search" asChild>
-            <Link to="/search">
+            <Link to="/search" search={{ q: "" }}>
               <Search className="h-5 w-5" />
             </Link>
           </Button>

@@ -27,12 +27,12 @@ export function ProductCard({
     <article className="group relative flex flex-col">
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-muted">
         <Link to="/products/$handle" params={{ handle }}>
-          <img
-            src={image ?? "/images/products/tee-1.jpg"}
+          {image && <img
+            src={image}
             alt={title}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
-          />
+          />}
         </Link>
         {badge && (
           <span className="absolute left-3 top-3 rounded bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">

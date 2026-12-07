@@ -115,7 +115,7 @@ function ProductPage() {
       .slice()
       .sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
       .map((i: any) => i.url as string);
-    return list.length ? list : ["/images/products/tee-1.jpg"];
+    return list;
   }, [product]);
 
   const variants = useMemo(() => {

@@ -12,3 +12,5 @@
 - Store new color previews in product_images with alt_text `Color: <fabric color>`; resolve them before legacy handle maps so catalog additions need no hardcoded preview entries.
 - Store new catalog artwork and previews as CDN assets with committed src/assets/design-drafts pointers to keep binaries out of Git.
 - Centralize purchase eligibility in purchasing.ts and validate it through purchasing.server.ts for cart additions and both checkout paths, so browser state cannot bypass availability rules. Expose only readiness booleans, never credentials.
+
+- Storefront collection covers use collections.image and listings show only active products; archive retired merchandise instead of deleting it to preserve historical orders.
