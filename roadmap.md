@@ -7,3 +7,5 @@
 - [x] Add the GD066 Jazz Monochrome crewneck with transparent print artwork and supplier details.
 - [x] Create human and all-color previews; enable only Off White and White in S, M, L and XL.
 - [x] Test ordering restrictions, preview switching, and the new product page.
+- [x] Fix the Gemed Jump Rope Tote studio photo so the whole White bag is clearly visible with exact original artwork.
+- [x] Add a human mockup of the tote and verify both photos on the product page.
