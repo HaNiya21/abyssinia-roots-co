@@ -55,6 +55,31 @@ const FABRIC_COLORS: Record<string, string> = {
   "Spectra Yellow": "#e4b63e",
   "Stem Green": "#edf2d8",
   "Teal Monstera": "#94adaf",
+  "Off White": "#eee9dc",
+  "Ash Grey": "#d1d0cb",
+  "Brown Savana": "#685849",
+  Cement: "#a7a7a3",
+  Charcoal: "#4c4c49",
+  Cocoa: "#64564d",
+  "Dark Heather": "#49484d",
+  Sand: "#dec1a5",
+  "Stone Blue": "#35474d",
+  "Light Pink": "#e6c3d0",
+  Maroon: "#420b20",
+  "Military Green": "#6c7055",
+  Navy: "#171631",
+  Paragon: "#817273",
+  "Dusty Rose": "#c1848b",
+  Purple: "#341757",
+  Tangerine: "#b73720",
+  "Ringspun Sport Grey": "#989897",
+  Royal: "#304580",
+  "Forest Green": "#606a55",
+  Sage: "#b4b1a0",
+  Sky: "#79a8c4",
+  "Heather Black": "#637273",
+  "Pink Lemonade": "#edc4cf",
+  "Yellow Haze": "#efd59a",
 };
 const colorRank = (c: string) => {
   const i = Object.keys(FABRIC_COLORS).indexOf(c);
@@ -195,7 +220,7 @@ function ProductPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">
+        <div className="min-w-0 flex flex-col gap-4">
           <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
             <img src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className={`h-full w-full ${handle.endsWith("-doormat") ? "object-contain" : "object-cover"}`} />
           </div>
@@ -300,7 +325,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : handle === "jazz-monochrome-sweatshirt" ? "This color is preview only. Choose Off White or White in S, M, L, or XL to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />

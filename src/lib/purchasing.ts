@@ -9,8 +9,23 @@ export const CONFIRMED_TOTE_SKUS: Record<string, string> = {
   "Natural Raw": "STAU773-NRW",
 };
 
+export const SUPPLIER_GD066_COLORS = [
+  "Off White", "White", "Ash Grey", "Black", "Brown Savana", "Cement", "Charcoal", "Cocoa",
+  "Dark Heather", "Sand", "Stone Blue", "Light Pink", "Maroon", "Military Green", "Navy",
+  "Paragon", "Dusty Rose", "Purple", "Tangerine", "Ringspun Sport Grey", "Royal", "Forest Green",
+  "Sage", "Sky", "Heather Black", "Pink Lemonade", "Red", "Yellow Haze",
+];
+
+export const CONFIRMED_GD066_SKUS: Record<string, string[]> = {
+  "Off White": ["S", "M", "L", "XL"].map((size) => `GD066-OFW-${size}`),
+  White: ["S", "M", "L", "XL"].map((size) => `GD066-WHI-${size}`),
+};
+
 export function purchaseAllowed(credentialsReady: boolean, handle: string, color?: string | null, supplierCode?: string | null): boolean {
   if (!credentialsReady) return false;
-  // Only owner-confirmed mappings can be ordered; shirts and cups await confirmation.
+  // Only exact owner-confirmed variant mappings can be ordered.
+  if (handle === "jazz-monochrome-sweatshirt") {
+    return Boolean(color && supplierCode && CONFIRMED_GD066_SKUS[color]?.includes(supplierCode));
+  }
   return handle.endsWith("-tote") && Boolean(color && supplierCode && CONFIRMED_TOTE_SKUS[color] === supplierCode);
 }

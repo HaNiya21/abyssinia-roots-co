@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { purchaseAllowed, CONFIRMED_TOTE_SKUS } from "./purchasing";
+import { purchaseAllowed, CONFIRMED_TOTE_SKUS, CONFIRMED_GD066_SKUS } from "./purchasing";
 
 test("missing account credentials block purchases across the storefront", () => {
   expect(purchaseAllowed(false, "addis-tricolor-tote", "Midnight Blue")).toBe(false);
@@ -31,4 +31,28 @@ test("credentials alone cannot enable an unconfirmed cup SKU", () => {
   expect(purchaseAllowed(true, "wheel-toy-tote", "White")).toBe(false);
   expect(purchaseAllowed(true, "wheel-toy-tote", "White", "STAU773-NRW")).toBe(false);
   expect(purchaseAllowed(true, "welcome-doormat", "White", "DOOR-MAT")).toBe(false);
+});
+
+test("GD066 allows exactly the confirmed Off White and White SKUs in S through XL", () => {
+  for (const [color, skus] of Object.entries(CONFIRMED_GD066_SKUS)) {
+    expect(skus).toHaveLength(4);
+    for (const sku of skus) {
+      expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", color, sku)).toBe(true);
+    }
+  }
+  expect(CONFIRMED_GD066_SKUS["Off White"]).toEqual(["GD066-OFW-S", "GD066-OFW-M", "GD066-OFW-L", "GD066-OFW-XL"]);
+  expect(CONFIRMED_GD066_SKUS["White"]).toEqual(["GD066-WHI-S", "GD066-WHI-M", "GD066-WHI-L", "GD066-WHI-XL"]);
+});
+
+test("GD066 preview colors, unconfirmed sizes and mismatched codes cannot be ordered", () => {
+  expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", "Black")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", "Black", "GD066-BLK-M")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", "Off White", "GD066-OFW-XS")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", "White", "GD066-WHI-2XL")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-sweatshirt", "White", "GD066-OFW-M")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-tee", "White", "GD066-WHI-M")).toBe(false);
+});
+
+test("GD066 purchases still require store account credentials", () => {
+  expect(purchaseAllowed(false, "jazz-monochrome-sweatshirt", "Off White", "GD066-OFW-M")).toBe(false);
 });

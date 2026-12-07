@@ -4,3 +4,6 @@
 - [x] Enforce owner-confirmed SKUs for cart, checkout and production submission; other types remain preview-only.
 - [x] Test ordering restrictions and show missing shirt/cup SKU requirements.
 - [ ] Enable shirts and cups once the owner supplies exact color/size and cup SKUs.
+- [x] Add the GD066 Jazz Monochrome crewneck with transparent print artwork and supplier details.
+- [x] Create human and all-color previews; enable only Off White and White in S, M, L and XL.
+- [x] Test ordering restrictions, preview switching, and the new product page.
