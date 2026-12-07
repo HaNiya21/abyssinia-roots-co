@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout-return'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
@@ -42,6 +43,7 @@ import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin/settings'
 import { Route as AuthenticatedAccountOrdersIndexRouteImport } from './routes/_authenticated/account/orders/index'
 import { Route as AuthenticatedAccountOrdersOrderIdRouteImport } from './routes/_authenticated/account/orders/$orderId'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicInkthreadableWebhookOrderCreationRouteImport } from './routes/api/public/inkthreadable/webhook/order-creation'
 import { Route as ApiPublicInkthreadableWebhookOrderDeletionRouteImport } from './routes/api/public/inkthreadable/webhook/order-deletion'
 import { Route as ApiPublicInkthreadableWebhookOrderPaymentRouteImport } from './routes/api/public/inkthreadable/webhook/order-payment'
@@ -70,6 +72,11 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout-return',
+  path: '/checkout-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -222,6 +229,12 @@ const AuthenticatedAccountOrdersOrderIdRoute =
     path: '/orders/$orderId',
     getParentRoute: () => AuthenticatedAccountRoute,
   } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicInkthreadableWebhookOrderCreationRoute =
   ApiPublicInkthreadableWebhookOrderCreationRouteImport.update({
     id: '/api/public/inkthreadable/webhook/order-creation',
@@ -258,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-return': typeof CheckoutReturnRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -285,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/account/': typeof AuthenticatedAccountIndexRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/api/public/inkthreadable/webhook/order-creation': typeof ApiPublicInkthreadableWebhookOrderCreationRoute
   '/api/public/inkthreadable/webhook/order-deletion': typeof ApiPublicInkthreadableWebhookOrderDeletionRoute
@@ -297,6 +312,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-return': typeof CheckoutReturnRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -322,6 +338,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountIndexRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/account/orders': typeof AuthenticatedAccountOrdersIndexRoute
   '/api/public/inkthreadable/webhook/order-creation': typeof ApiPublicInkthreadableWebhookOrderCreationRoute
   '/api/public/inkthreadable/webhook/order-deletion': typeof ApiPublicInkthreadableWebhookOrderDeletionRoute
@@ -336,6 +353,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/checkout-return': typeof CheckoutReturnRoute
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
@@ -363,6 +381,7 @@ export interface FileRoutesById {
   '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/account/orders/$orderId': typeof AuthenticatedAccountOrdersOrderIdRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/_authenticated/account/orders/': typeof AuthenticatedAccountOrdersIndexRoute
   '/api/public/inkthreadable/webhook/order-creation': typeof ApiPublicInkthreadableWebhookOrderCreationRoute
   '/api/public/inkthreadable/webhook/order-deletion': typeof ApiPublicInkthreadableWebhookOrderDeletionRoute
@@ -377,6 +396,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/checkout'
+    | '/checkout-return'
     | '/contact'
     | '/faq'
     | '/forgot-password'
@@ -404,6 +424,7 @@ export interface FileRouteTypes {
     | '/account/'
     | '/admin/'
     | '/account/orders/$orderId'
+    | '/api/public/payments/webhook'
     | '/account/orders/'
     | '/api/public/inkthreadable/webhook/order-creation'
     | '/api/public/inkthreadable/webhook/order-deletion'
@@ -416,6 +437,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/checkout'
+    | '/checkout-return'
     | '/contact'
     | '/faq'
     | '/forgot-password'
@@ -441,6 +463,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/account/orders/$orderId'
+    | '/api/public/payments/webhook'
     | '/account/orders'
     | '/api/public/inkthreadable/webhook/order-creation'
     | '/api/public/inkthreadable/webhook/order-deletion'
@@ -454,6 +477,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/checkout'
+    | '/checkout-return'
     | '/contact'
     | '/faq'
     | '/forgot-password'
@@ -481,6 +505,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account/'
     | '/_authenticated/admin/'
     | '/_authenticated/account/orders/$orderId'
+    | '/api/public/payments/webhook'
     | '/_authenticated/account/orders/'
     | '/api/public/inkthreadable/webhook/order-creation'
     | '/api/public/inkthreadable/webhook/order-deletion'
@@ -495,6 +520,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
@@ -510,6 +536,7 @@ export interface RootRouteChildren {
   WishlistRoute: typeof WishlistRoute
   CollectionsHandleRoute: typeof CollectionsHandleRoute
   ProductsHandleRoute: typeof ProductsHandleRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicInkthreadableWebhookOrderCreationRoute: typeof ApiPublicInkthreadableWebhookOrderCreationRoute
   ApiPublicInkthreadableWebhookOrderDeletionRoute: typeof ApiPublicInkthreadableWebhookOrderDeletionRoute
   ApiPublicInkthreadableWebhookOrderPaymentRoute: typeof ApiPublicInkthreadableWebhookOrderPaymentRoute
@@ -552,6 +579,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout-return': {
+      id: '/checkout-return'
+      path: '/checkout-return'
+      fullPath: '/checkout-return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -750,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountOrdersOrderIdRouteImport
       parentRoute: typeof AuthenticatedAccountRoute
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/inkthreadable/webhook/order-creation': {
       id: '/api/public/inkthreadable/webhook/order-creation'
       path: '/api/public/inkthreadable/webhook/order-creation'
@@ -852,6 +893,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
@@ -867,6 +909,7 @@ const rootRouteChildren: RootRouteChildren = {
   WishlistRoute: WishlistRoute,
   CollectionsHandleRoute: CollectionsHandleRoute,
   ProductsHandleRoute: ProductsHandleRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicInkthreadableWebhookOrderCreationRoute:
     ApiPublicInkthreadableWebhookOrderCreationRoute,
   ApiPublicInkthreadableWebhookOrderDeletionRoute:

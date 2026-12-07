@@ -2,6 +2,7 @@ import { createRootRouteWithContext, Link, Outlet, HeadContent, Scripts } from "
 import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import type { QueryClient } from "@tanstack/react-query";
 import appCss from "@/styles.css?url";
 
@@ -65,6 +66,7 @@ function RootComponent() {
   return (
     <CartProvider>
       <div className="flex min-h-screen flex-col font-sans">
+        <PaymentTestModeBanner />
         <Header />
         <main className="flex-1">
           <Outlet />

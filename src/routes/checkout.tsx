@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,8 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/useCart";
 import { useAuth } from "@/hooks/useAuth";
-import { createOrder } from "@/lib/orders.functions";
-import { placeGuestOrder } from "@/lib/guest-orders.functions";
+import { getStripe, getStripeEnvironment } from "@/lib/stripe";
+import { createOrderCheckoutSession } from "@/utils/payments.functions";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -29,12 +30,12 @@ const SHIPPING_FLAT: number = 0;
 const TAX_RATE: number = 0;
 
 function CheckoutPage() {
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal } = useCart();
   const { user } = useAuth();
-  const placeOrder = useServerFn(createOrder);
-  const placeGuest = useServerFn(placeGuestOrder);
-  const navigate = useNavigate();
+  const startCheckout = useServerFn(createOrderCheckoutSession);
   const [submitting, setSubmitting] = useState(false);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
 
   const shippingCost = subtotal > 0 ? SHIPPING_FLAT : 0;
   const taxAmount = Number((subtotal * TAX_RATE).toFixed(2));
@@ -63,59 +64,41 @@ function CheckoutPage() {
     };
     const lineItems = items.map((item) => ({
       productId: item.productId,
-      variantId: item.variantId,
+      ...(item.variantId ? { variantId: item.variantId } : {}),
       title: item.title,
-      variantTitle: item.variantTitle,
+      ...(item.variantTitle ? { variantTitle: item.variantTitle } : {}),
       quantity: item.quantity,
       price: item.price,
-      image: item.image,
+      ...(item.image ? { image: item.image } : {}),
     }));
     const notes = value("notes") || undefined;
 
     setSubmitting(true);
     try {
-      if (user) {
-        const order = await placeOrder({
-          data: {
-            email,
-            shippingAddress,
-            items: lineItems,
-            subtotal,
-            shippingCost,
-            taxAmount,
-            total,
-            notes,
-          },
-        });
-        clearCart();
-        toast.success(
-          (order as any).fulfillment?.submitted
-            ? "Order placed and sent to production"
-            : "Order placed — we're finalising production details",
-        );
-        navigate({ to: "/account/orders/$orderId", params: { orderId: (order as any).id } });
-      } else {
-        const order = await placeGuest({
-          data: { email, shippingAddress, items: lineItems, shippingCost, taxAmount, notes },
-        });
-        clearCart();
-        toast.success(
-          order.fulfillment.submitted
-            ? "Order placed and sent to production"
-            : "Order placed — we're finalising production details",
-        );
-        navigate({
-          to: "/order-status",
-          search: { order: order.orderNumber, email },
-        });
+      const environment = getStripeEnvironment();
+      const returnUrl = `${window.location.origin}/checkout-return?session_id={CHECKOUT_SESSION_ID}`;
+      const result = await startCheckout({
+        data: {
+          email,
+          ...(user?.id ? { userId: user.id } : {}),
+          shippingAddress,
+          items: lineItems,
+          ...(notes ? { notes } : {}),
+          returnUrl,
+          environment,
+        },
+      });
+      if ("error" in result) {
+        throw new Error(result.error);
       }
+      setOrderNumber(result.orderNumber);
+      setClientSecret(result.clientSecret);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not place your order");
+      toast.error(error instanceof Error ? error.message : "Could not start payment");
     } finally {
       setSubmitting(false);
     }
   }
-
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-6 lg:px-8">
@@ -127,6 +110,30 @@ function CheckoutPage() {
           <Button asChild className="mt-4">
             <Link to="/shop">Continue shopping</Link>
           </Button>
+        </div>
+      ) : clientSecret ? (
+        <div className="mt-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border p-4">
+            <p className="text-sm text-muted-foreground">
+              Complete payment below for order <span className="font-medium text-foreground">{orderNumber}</span>. Your order will be sent to production as soon as payment succeeds.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setClientSecret(null);
+                setOrderNumber(null);
+              }}
+            >
+              Edit shipping details
+            </Button>
+          </div>
+          <div id="checkout" className="rounded-lg border border-border bg-card p-2">
+            <EmbeddedCheckoutProvider stripe={getStripe()} options={{ clientSecret }}>
+              <EmbeddedCheckout />
+            </EmbeddedCheckoutProvider>
+          </div>
         </div>
       ) : (
         <div className="mt-8 grid gap-10 lg:grid-cols-3">
@@ -165,7 +172,7 @@ function CheckoutPage() {
             </section>
 
             <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={submitting}>
-              {submitting ? "Placing order…" : "Place order"}
+              {submitting ? "Preparing payment…" : "Continue to payment"}
             </Button>
           </form>
 
