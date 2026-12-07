@@ -7,7 +7,7 @@ import { getProductByHandle } from "@/lib/products.functions";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { defaultImageColor, imageForColor } from "@/lib/product-images";
-import { purchaseAllowed } from "@/lib/purchasing";
+import { purchaseAllowed, SUPPLIER_TOTE_COLORS } from "@/lib/purchasing";
 
 const productQuery = (handle: string) =>
   queryOptions({
@@ -43,6 +43,18 @@ const FABRIC_COLORS: Record<string, string> = {
   Burgundy: "#6e0716",
   "Glazed Green": "#184e45",
   "Midnight Blue": "#393e51",
+  Anthracite: "#595a5c",
+  "Aqua Blue": "#78bbdd",
+  "Bottle Green": "#445d4e",
+  "Caribbean Blue": "#c6ded8",
+  "Cotton Pink": "#ecc6cd",
+  Dusk: "#484775",
+  Khaki: "#62655b",
+  "Royal Blue": "#4975a7",
+  "Sky Blue": "#b0bdd7",
+  "Spectra Yellow": "#e4b63e",
+  "Stem Green": "#edf2d8",
+  "Teal Monstera": "#94adaf",
 };
 const colorRank = (c: string) => {
   const i = Object.keys(FABRIC_COLORS).indexOf(c);
@@ -112,11 +124,12 @@ function ProductPage() {
 
   const images = useMemo(() => {
     const list = (product.product_images ?? [])
+      .filter((i: any) => !handle.endsWith("-tote") || i.alt_text?.startsWith("Color: "))
       .slice()
       .sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
       .map((i: any) => i.url as string);
     return list;
-  }, [product]);
+  }, [product, handle]);
 
   const variants = useMemo(() => {
     const order = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
@@ -124,10 +137,12 @@ function ProductPage() {
       const i = order.indexOf((t ?? "").toUpperCase());
       return i === -1 ? order.length : i;
     };
-    return ((product.product_variants ?? []).slice() as any[]).sort(
+    return ((product.product_variants ?? []).slice() as any[])
+      .filter((v) => !handle.endsWith("-tote") || SUPPLIER_TOTE_COLORS.includes(v.option2))
+      .sort(
       (a, b) => rank(a.option1 ?? a.title) - rank(b.option1 ?? b.title)
     );
-  }, [product]);
+  }, [product, handle]);
 
   const colors = useMemo(() => {
     const seen: string[] = [];
@@ -285,7 +300,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{product.purchasingAvailable ? "This color is preview only. Choose Midnight Blue, Natural Raw, or Heather Grey to purchase." : "Purchasing is temporarily unavailable. You can still browse all designs and colors."}</p>}
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{product.purchasingAvailable ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : "Purchasing is temporarily unavailable. You can still browse all designs and colors."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />

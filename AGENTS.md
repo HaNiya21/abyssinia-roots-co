@@ -15,3 +15,4 @@
 
 - Storefront collection covers use collections.image and listings show only active products; archive retired merchandise instead of deleting it to preserve historical orders.
 - Doormat preview composites are display-only and must not replace design_urls artwork; preserve source lettering while matching the supplier's mat template.
+- Tote ordering uses the shared purchasing color allowlist and exact catalog variant supplier codes; retain retired variants for historical orders, but hide them from current color choices.
