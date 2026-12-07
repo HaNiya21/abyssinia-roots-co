@@ -115,6 +115,17 @@ export async function submitOrderToInkthreadable(orderId: string): Promise<Submi
   const items = ((order as unknown as { order_items?: Json[] }).order_items ?? []) as Json[];
   if (items.length === 0) return { submitted: false, reason: "Order has no items" };
 
+  // Apply the same confirmed-SKU rule to automatic and manual supplier submissions.
+  try {
+    const { assertPurchasable } = await import("./purchasing.server");
+    await assertPurchasable(items.map((item) => ({
+      productId: String(item["product_id"] ?? ""),
+      ...(typeof item["variant_id"] === "string" ? { variantId: item["variant_id"] } : {}),
+    })));
+  } catch (error) {
+    return { submitted: false, reason: error instanceof Error ? error.message : "Supplier SKU is not confirmed" };
+  }
+
   const variantIds = items.map((i) => i["variant_id"]).filter((v): v is string => typeof v === "string");
   const productIds = items.map((i) => i["product_id"]).filter((v): v is string => typeof v === "string");
 

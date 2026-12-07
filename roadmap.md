@@ -1,6 +1,6 @@
 # Current tasks
 
-- [x] Confirm all tote designs use the lightweight model; update and browser-check all nine descriptions, dimensions, print warnings and costs without changing selling prices.
-- [x] Map all tote variants to the five confirmed orderable SKUs; block every other color in cart and checkout.
-- [x] Create supplier-format color previews preserving every design.
-- [x] Check availability, color previews, cart and tests.
+- [x] Audit the supplied API documentation and all active catalog supplier mappings.
+- [x] Enforce owner-confirmed SKUs for cart, checkout and production submission; other types remain preview-only.
+- [x] Test ordering restrictions and show missing shirt/cup SKU requirements.
+- [ ] Enable shirts and cups once the owner supplies exact color/size and cup SKUs.

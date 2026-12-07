@@ -47,7 +47,7 @@ export const getProductByHandle = createServerFn({ method: "GET" })
       .select(
         `*,
          product_images(id, url, alt_text, position),
-         product_variants(id, title, sku, price, compare_at_price, option1, option2, option3, fulfillment_source_id),
+         product_variants(id, title, sku, supplier_product_code, price, compare_at_price, option1, option2, option3, fulfillment_source_id),
          categories(id, name, handle),
          fulfillment_sources(id, name, source_type)`
       )

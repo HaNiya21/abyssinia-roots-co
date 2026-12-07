@@ -170,7 +170,7 @@ function ProductPage() {
   const price = Number(variant?.price ?? product.price ?? 0);
   const compareAt = product.compare_at_price ? Number(product.compare_at_price) : undefined;
 
-  const canPurchase = purchaseAllowed(product.purchasingAvailable, handle, variant?.option2);
+  const canPurchase = purchaseAllowed(product.purchasingAvailable, handle, variant?.option2, variant?.supplier_product_code);
   const [adding, setAdding] = useState(false);
   const handleAdd = async () => {
     setAdding(true);
@@ -300,7 +300,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{product.purchasingAvailable ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : "Purchasing is temporarily unavailable. You can still browse all designs and colors."}</p>}
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />

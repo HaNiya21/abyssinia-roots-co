@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { purchaseAllowed } from "./purchasing";
+import { purchaseAllowed, CONFIRMED_TOTE_SKUS } from "./purchasing";
 
 test("missing account credentials block purchases across the storefront", () => {
   expect(purchaseAllowed(false, "addis-tricolor-tote", "Midnight Blue")).toBe(false);
@@ -9,7 +9,7 @@ test("missing account credentials block purchases across the storefront", () => 
 test("all totes allow only the five supplier-confirmed colors", () => {
   for (const handle of ["addis-tricolor-tote", "addis-monochrome-tote", "wheel-toy-tote"]) {
     for (const color of ["Stem Green", "Sky Blue", "White", "Caribbean Blue", "Natural Raw"]) {
-      expect(purchaseAllowed(true, handle, color)).toBe(true);
+      expect(purchaseAllowed(true, handle, color, CONFIRMED_TOTE_SKUS[color])).toBe(true);
       expect(purchaseAllowed(false, handle, color)).toBe(false);
     }
     for (const color of ["Black", "Heather Grey", "Midnight Blue", "Aqua Blue", "Anthracite", "Red"]) {
@@ -19,11 +19,16 @@ test("all totes allow only the five supplier-confirmed colors", () => {
   }
 });
 
-test("other products retain their existing colors when credentials are configured", () => {
-  expect(purchaseAllowed(true, "wheel-toy-tee", "Black")).toBe(true);
+test("unconfirmed shirts and excluded product types remain preview-only", () => {
+  expect(purchaseAllowed(true, "wheel-toy-tee", "Black", "STTU169-BLK-M")).toBe(false);
 });
 
-test("the account key covers every product, including the Addis black-and-white cup", () => {
-  expect(purchaseAllowed(true, "addis-monochrome-mug", null)).toBe(true);
+test("credentials alone cannot enable an unconfirmed cup SKU", () => {
+  expect(purchaseAllowed(true, "addis-monochrome-mug", null, "MUG-CER-WHI")).toBe(false);
   expect(purchaseAllowed(false, "addis-monochrome-mug", null)).toBe(false);
+});
+ test("missing or mismatched tote SKUs never enable purchases", () => {
+  expect(purchaseAllowed(true, "wheel-toy-tote", "White")).toBe(false);
+  expect(purchaseAllowed(true, "wheel-toy-tote", "White", "STAU773-NRW")).toBe(false);
+  expect(purchaseAllowed(true, "welcome-doormat", "White", "DOOR-MAT")).toBe(false);
 });
