@@ -1,6 +1,6 @@
 # Current tasks
 
-- [x] Archive eight original sample products and four Ethiopic flame products while preserving order records.
-- [x] Remove sample listings from Search and Wishlist and archived products from collections.
-- [x] Replace original sample collection pictures with real catalog previews.
-- [x] Verify storefront cleanup, tests, and clean build; commit changes.
+- [x] Replace Welcome Doormat preview with the uploaded supplier mockup across the storefront.
+- [x] Correct all three doormats' supplier details and mapping while preserving artwork and retail prices.
+- [x] Create Peace and Our Home previews in the Welcome mockup format, preserving their own artwork.
+- [x] Check doormat pages, images, and tests; save changes.

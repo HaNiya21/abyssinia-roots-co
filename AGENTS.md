@@ -14,3 +14,4 @@
 - Centralize purchase eligibility in purchasing.ts and validate it through purchasing.server.ts for cart additions and both checkout paths, so browser state cannot bypass availability rules. Expose only readiness booleans, never credentials.
 
 - Storefront collection covers use collections.image and listings show only active products; archive retired merchandise instead of deleting it to preserve historical orders.
+- Doormat preview composites are display-only and must not replace design_urls artwork; preserve source lettering while matching the supplier's mat template.

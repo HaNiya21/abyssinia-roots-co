@@ -3,11 +3,11 @@ import { CollectionCard } from "@/components/CollectionCard";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Truck, ShieldCheck, Leaf } from "lucide-react";
-import welcomeDoormatImg from "@/assets/design-drafts/welcome-doormat.jpg.asset.json";
-import peaceDoormatImg from "@/assets/design-drafts/peace-doormat.jpg.asset.json";
+import welcomeDoormatImg from "@/assets/design-drafts/welcome-doormat-inkthreadable.png.asset.json";
+import peaceDoormatImg from "@/assets/design-drafts/peace-sublimation-mockup.png.asset.json";
 import { listCollections } from "@/lib/collections.functions";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import ourHomeDoormatImg from "@/assets/design-drafts/our-home-doormat.jpg.asset.json";
+import ourHomeDoormatImg from "@/assets/design-drafts/our-home-sublimation-mockup.png.asset.json";
 
 const collectionsQuery = queryOptions({ queryKey: ["storefront-collections"], queryFn: () => listCollections() });
 

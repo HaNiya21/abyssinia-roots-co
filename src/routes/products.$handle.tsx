@@ -182,7 +182,7 @@ function ProductPage() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
           <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
-            <img src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className="h-full w-full object-cover" />
+            <img src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className={`h-full w-full ${handle.endsWith("-doormat") ? "object-contain" : "object-cover"}`} />
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {images.map((img: string) => (
@@ -216,7 +216,7 @@ function ProductPage() {
             )}
           </div>
           {product.description && (
-            <p className="mt-6 leading-relaxed text-muted-foreground">{product.description}</p>
+            <p className="mt-6 whitespace-pre-line leading-relaxed text-muted-foreground">{product.description}</p>
           )}
 
           {colors.length > 1 && (
