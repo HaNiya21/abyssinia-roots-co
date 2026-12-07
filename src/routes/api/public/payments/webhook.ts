@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
-import { markOrderPaidAndFulfill, markOrderPaymentFailed } from "@/lib/order-fulfillment.server";
+import {
+  markOrderPaidAndFulfill,
+  markOrderPaymentFailed,
+  markOrderRefunded,
+} from "@/lib/order-fulfillment.server";
 
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
@@ -30,6 +34,22 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       }
       break;
     }
+    case "checkout.session.expired": {
+      const session = event.data.object;
+      const orderId = session?.metadata?.orderId;
+      if (orderId) {
+        await markOrderPaymentFailed(orderId);
+      }
+      break;
+    }
+    case "charge.refunded": {
+      const charge = event.data.object;
+      const orderId = charge?.metadata?.orderId;
+      if (orderId) {
+        await markOrderRefunded(orderId, charge.refunds?.data?.[0]?.id);
+      }
+      break;
+    }
     default:
       console.log("Unhandled payment event:", event.type);
   }
@@ -42,7 +62,7 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
         const rawEnv = new URL(request.url).searchParams.get("env");
         if (rawEnv !== "sandbox" && rawEnv !== "live") {
           console.error("Webhook received with invalid or missing env query parameter:", rawEnv);
-          return Response.json({ received: true, ignored: "invalid env" });
+          return new Response("Invalid or missing env query parameter", { status: 400 });
         }
         const env: StripeEnv = rawEnv;
         try {

@@ -83,7 +83,14 @@ export async function handleInkthreadableWebhook(
     pick(order, ["id", "orderId", "order_id", "inkthreadableId"]),
   );
   const reference = asString(
-    pick(order, ["reference", "orderReference", "order_reference", "orderNumber", "order_number"]),
+    pick(order, [
+      "external_id",
+      "reference",
+      "orderReference",
+      "order_reference",
+      "orderNumber",
+      "order_number",
+    ]),
   );
   const trackingNumber = asString(
     pick(order, ["tracking", "trackingNumber", "tracking_number", "trackingCode"]),
@@ -130,23 +137,24 @@ export async function handleInkthreadableWebhook(
   };
 
   // Match the store order: by external id first, then by our order number.
-  let matched: { id: string; metadata: unknown } | null = null;
+  let matched: { id: string; status: string; fulfillment_status: string; metadata: unknown } | null =
+    null;
 
   if (externalId) {
     const { data } = await supabaseAdmin
       .from("orders")
-      .select("id, metadata")
+      .select("id, status, fulfillment_status, metadata")
       .eq("external_order_id", externalId)
       .maybeSingle();
-    matched = data ?? null;
+    matched = (data as any) ?? null;
   }
   if (!matched && reference) {
     const { data } = await supabaseAdmin
       .from("orders")
-      .select("id, metadata")
+      .select("id, status, fulfillment_status, metadata")
       .eq("order_number", reference)
       .maybeSingle();
-    matched = data ?? null;
+    matched = (data as any) ?? null;
   }
 
   if (!matched) {
@@ -156,14 +164,22 @@ export async function handleInkthreadableWebhook(
   const orderUpdate: Record<string, unknown> = {};
   if (externalId) orderUpdate["external_order_id"] = externalId;
 
-  const nextStatus = ORDER_STATUS_BY_EVENT[event];
-  if (nextStatus) orderUpdate["status"] = nextStatus;
+  const terminalOrder =
+    matched.status === "shipped" ||
+    matched.status === "delivered" ||
+    matched.status === "cancelled" ||
+    matched.status === "refunded";
 
-  if (event === "order-payment") orderUpdate["payment_status"] = "paid";
-  if (event === "order-creation") orderUpdate["fulfillment_status"] = "in_production";
+  const nextStatus = ORDER_STATUS_BY_EVENT[event];
+  if (nextStatus && (!terminalOrder || nextStatus === "shipped")) {
+    orderUpdate["status"] = nextStatus;
+  }
+
+  // Supplier order-payment reflects our Inkthreadable balance, never customer card payment.
+  if (event === "order-creation" && !terminalOrder) orderUpdate["fulfillment_status"] = "in_production";
   if (event === "order-deletion") orderUpdate["fulfillment_status"] = "cancelled";
-  if (event === "order-shipped") orderUpdate["fulfillment_status"] = "fulfilled";
-  if (event === "order-update" && remoteStatus) {
+  if (event === "order-shipped") orderUpdate["fulfillment_status"] = "shipped";
+  if (event === "order-update" && remoteStatus && !terminalOrder) {
     orderUpdate["fulfillment_status"] = remoteStatus.toLowerCase().replace(/\s+/g, "_");
   }
 

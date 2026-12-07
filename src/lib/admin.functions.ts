@@ -1,16 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isFulfilledOrShipped } from "@/lib/order-rules";
 
-/** Throws unless the signed-in user is flagged as an admin. */
+/** Throws unless the signed-in user has the admin role in public.user_roles. */
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data, error } = await context.supabase
-    .from("profiles")
-    .select("is_admin")
-    .eq("id", context.userId)
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", context.userId)
+    .eq("role", "admin")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data?.is_admin) throw new Error("Forbidden");
+  if (!data) throw new Error("Forbidden");
 }
 
 /** Lightweight check so the UI can show/hide admin navigation. */
@@ -18,11 +20,12 @@ export const getIsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase
-      .from("profiles")
-      .select("is_admin")
-      .eq("id", context.userId)
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
       .maybeSingle();
-    return { isAdmin: !!data?.is_admin };
+    return { isAdmin: !!data };
   });
 
 export const getAdminOverview = createServerFn({ method: "GET" })
@@ -34,7 +37,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
     const [orders, products, customers] = await Promise.all([
       supabaseAdmin
         .from("orders")
-        .select("id, order_number, email, total, status, payment_status, fulfillment_status, created_at")
+        .select("id, order_number, email, total, status, payment_status, payment_environment, fulfillment_status, created_at")
         .order("created_at", { ascending: false }),
       supabaseAdmin.from("products").select("id", { count: "exact", head: true }),
       supabaseAdmin.from("profiles").select("id", { count: "exact", head: true }),
@@ -42,7 +45,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
 
     const rows = orders.data ?? [];
     const totalSales = rows
-      .filter((o) => o.payment_status === "paid")
+      .filter((o) => o.payment_status === "paid" && (o as any).payment_environment !== "sandbox")
       .reduce((sum, o) => sum + Number(o.total ?? 0), 0);
 
     return {
@@ -51,7 +54,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       productCount: products.count ?? 0,
       customerCount: customers.count ?? 0,
       awaitingFulfillment: rows.filter(
-        (o) => o.fulfillment_status !== "shipped" && o.fulfillment_status !== "delivered",
+        (o) =>
+          o.payment_status === "paid" &&
+          o.status !== "cancelled" &&
+          o.status !== "refunded" &&
+          !isFulfilledOrShipped(o.fulfillment_status),
       ).length,
       recentOrders: rows.slice(0, 8),
     };
@@ -119,6 +126,22 @@ export const resubmitOrder = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order } = await supabaseAdmin
+      .from("orders")
+      .select("id, payment_status, payment_environment, external_order_id")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (!order) throw new Error("Order not found");
+    if ((order as any).external_order_id) {
+      return { submitted: true, externalOrderId: (order as any).external_order_id as string };
+    }
+    if (order.payment_status !== "paid") {
+      throw new Error("Only paid orders can be submitted to production");
+    }
+    if ((order as any).payment_environment === "sandbox") {
+      throw new Error("Test-mode orders cannot be submitted to real production");
+    }
     const { submitOrderToInkthreadable } = await import("@/lib/inkthreadable-api.server");
     return submitOrderToInkthreadable(data.orderId);
   });

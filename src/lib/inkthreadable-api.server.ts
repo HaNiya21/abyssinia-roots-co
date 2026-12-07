@@ -99,6 +99,19 @@ export async function submitOrderToInkthreadable(orderId: string): Promise<Submi
     return { submitted: false, reason: orderError?.message ?? "Order not found" };
   }
 
+  if ((order as unknown as Json)["payment_status"] !== "paid") {
+    return { submitted: false, reason: "Order has not been paid" };
+  }
+  if ((order as unknown as Json)["payment_environment"] === "sandbox") {
+    return { submitted: false, reason: "Test-mode orders are not sent to real production" };
+  }
+  if ((order as unknown as Json)["external_order_id"]) {
+    return {
+      submitted: true,
+      externalOrderId: String((order as unknown as Json)["external_order_id"]),
+    };
+  }
+
   const items = ((order as unknown as { order_items?: Json[] }).order_items ?? []) as Json[];
   if (items.length === 0) return { submitted: false, reason: "Order has no items" };
 
@@ -201,13 +214,17 @@ export async function submitOrderToInkthreadable(orderId: string): Promise<Submi
     } else {
       try {
         const parsed = JSON.parse(text) as Json;
+        if (parsed["error"] || parsed["errors"]) {
+          failure = `Inkthreadable error: ${JSON.stringify(parsed["error"] ?? parsed["errors"]).slice(0, 400)}`;
+        }
         const candidate = (parsed["id"] ?? (parsed["order"] as Json | undefined)?.["id"]) as
           | string
           | number
           | undefined;
         if (candidate !== undefined) externalOrderId = String(candidate);
+        else if (!failure) failure = "Inkthreadable response did not include an order ID";
       } catch {
-        // Non-JSON success body: keep the raw response for the audit trail.
+        failure = "Inkthreadable returned an unreadable response";
       }
     }
 
@@ -230,7 +247,8 @@ export async function submitOrderToInkthreadable(orderId: string): Promise<Submi
       ...(externalOrderId ? { external_order_id: externalOrderId } : {}),
       fulfillment_status: failure ? "submission_failed" : "submitted",
       fulfillment_error: failure,
-      fulfillment_submitted_at: new Date().toISOString(),
+      fulfillment_claim_token: null,
+      ...(failure ? {} : { fulfillment_submitted_at: new Date().toISOString() }),
     } as never)
     .eq("id", orderId);
 

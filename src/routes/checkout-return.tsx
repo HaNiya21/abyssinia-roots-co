@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
-import { useAuth } from "@/hooks/useAuth";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { confirmCheckoutReturn } from "@/utils/payments.functions";
 
@@ -27,7 +26,6 @@ export const Route = createFileRoute("/checkout-return")({
 function CheckoutReturnPage() {
   const { session_id: sessionId } = Route.useSearch();
   const { clearCart } = useCart();
-  const { user } = useAuth();
   const confirmReturn = useServerFn(confirmCheckoutReturn);
   const [status, setStatus] = useState<"loading" | "paid" | "unpaid" | "error">("loading");
   const [orderInfo, setOrderInfo] = useState<{
@@ -35,6 +33,8 @@ function CheckoutReturnPage() {
     orderNumber?: string;
     email?: string;
     submitted?: boolean;
+    simulated?: boolean;
+    isOwner?: boolean;
   }>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -61,9 +61,15 @@ function CheckoutReturnPage() {
           ...(result.orderNumber ? { orderNumber: result.orderNumber } : {}),
           ...(result.email ? { email: result.email } : {}),
           ...(typeof result.submitted === "boolean" ? { submitted: result.submitted } : {}),
+          ...(result.simulated ? { simulated: true } : {}),
+          ...(typeof result.isOwner === "boolean" ? { isOwner: result.isOwner } : {}),
         });
         if (result.paid) {
-          clearCart();
+          const clearedKey = `cart-cleared:${sessionId}`;
+          if (!sessionStorage.getItem(clearedKey)) {
+            clearCart();
+            sessionStorage.setItem(clearedKey, "1");
+          }
           setStatus("paid");
         } else {
           setStatus("unpaid");
@@ -97,12 +103,14 @@ function CheckoutReturnPage() {
             </p>
           )}
           <p className="text-muted-foreground">
-            {orderInfo.submitted
-              ? "Your payment is confirmed and your order has been sent to production."
-              : "Your payment is confirmed — we're finalising your production details."}
+            {orderInfo.simulated
+              ? "Your test-mode payment is confirmed. Test orders are not sent to real production."
+              : orderInfo.submitted
+                ? "Your payment is confirmed and your order has been sent to production."
+                : "Your payment is confirmed — we're finalising your production details."}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {user && orderInfo.orderId ? (
+            {orderInfo.isOwner && orderInfo.orderId ? (
               <Button asChild>
                 <Link to="/account/orders/$orderId" params={{ orderId: orderInfo.orderId }}>
                   View order details

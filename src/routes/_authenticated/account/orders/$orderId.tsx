@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getMyOrder } from "@/lib/orders.functions";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { cancelMyOrder, getMyOrder } from "@/lib/orders.functions";
+import { canCancelOrder, isFulfilledOrShipped } from "@/lib/order-rules";
 import { FulfillmentBadge } from "@/components/FulfillmentBadge";
 
 export const Route = createFileRoute("/_authenticated/account/orders/$orderId")({
@@ -10,10 +13,28 @@ export const Route = createFileRoute("/_authenticated/account/orders/$orderId")(
 
 function OrderDetailPage() {
   const { orderId } = Route.useParams();
+  const queryClient = useQueryClient();
   const fetchOrder = useServerFn(getMyOrder);
+  const cancelOrder = useServerFn(cancelMyOrder);
   const { data: order, isLoading, error } = useQuery({
     queryKey: ["my-order", orderId],
     queryFn: () => fetchOrder({ data: { orderId } }),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: () => cancelOrder({ data: { orderId } }),
+    onSuccess: (res) => {
+      toast.success(
+        res.refunded
+          ? "Order cancelled and refund issued."
+          : "Order cancelled before production.",
+      );
+      queryClient.invalidateQueries({ queryKey: ["my-order", orderId] });
+      queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Could not cancel order");
+    },
   });
 
   if (isLoading) return <p className="text-muted-foreground">Loading order…</p>;
@@ -21,6 +42,7 @@ function OrderDetailPage() {
   if (!order) return null;
 
   const o = order as any;
+  const cancellable = canCancelOrder(o);
 
   return (
     <div className="space-y-6">
@@ -40,12 +62,39 @@ function OrderDetailPage() {
         </div>
 
         <p className="mt-4 text-sm text-muted-foreground">
-          {o.fulfillment_status === "shipped" || o.fulfillment_status === "delivered"
-            ? "Your order has left our production partner — tracking is below."
-            : o.fulfillment_status === "submitted"
-              ? "Your order is with our embroidery and print partner. We'll email tracking as soon as it ships."
-              : "We're preparing your order for production."}
+          {o.status === "cancelled" || o.status === "refunded"
+            ? o.refunded_at
+              ? "This order was cancelled and refunded."
+              : "This order was cancelled."
+            : isFulfilledOrShipped(o.fulfillment_status)
+              ? "Your order has left our production partner — tracking is below."
+              : o.fulfillment_status === "submitted" || o.fulfillment_status === "in_production"
+                ? "Your order is with our embroidery and print partner. We'll email tracking as soon as it ships."
+                : o.fulfillment_status === "sandbox_simulated"
+                  ? "Test-mode order confirmed (not sent to real production)."
+                  : "We're preparing your order for production."}
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm">
+          <p className="text-muted-foreground">
+            Need to change your shipping address?{" "}
+            <Link to="/contact" className="underline text-foreground">
+              Contact us
+            </Link>{" "}
+            before production begins.
+          </p>
+          {cancellable ? (
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={cancelMutation.isPending}
+              onClick={() => cancelMutation.mutate()}
+            >
+              {cancelMutation.isPending ? "Cancelling…" : "Cancel & Refund Order"}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div className="rounded-lg border border-border p-6">

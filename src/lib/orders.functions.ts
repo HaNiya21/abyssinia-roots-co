@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { canCancelOrder } from "@/lib/order-rules";
 
 export const getMyOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -31,114 +32,67 @@ export const getMyOrder = createServerFn({ method: "GET" })
     return order;
   });
 
-export const createOrder = createServerFn({ method: "POST" })
+export const cancelMyOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
       .object({
-        email: z.string().email(),
-        shippingAddress: z.record(z.any()),
-        billingAddress: z.record(z.any()).optional(),
-        items: z.array(
-          z.object({
-            productId: z.string(),
-            variantId: z.string().optional(),
-            title: z.string(),
-            variantTitle: z.string().optional(),
-            quantity: z.number().int().positive(),
-            price: z.number().positive(),
-            image: z.string().optional(),
-          })
-        ),
-        subtotal: z.number().nonnegative(),
-        shippingCost: z.number().nonnegative(),
-        taxAmount: z.number().nonnegative(),
-        total: z.number().nonnegative(),
-        notes: z.string().optional(),
+        orderId: z.string().uuid(),
+        reason: z.string().max(300).optional(),
       })
-      .parse(input)
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-
-    // Generate order number: ORD-YYYYMMDD-XXXX
-    const { assertPurchasable } = await import("./purchasing.server");
-    await assertPurchasable(data.items);
-    const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    const randomPart = Math.floor(1000 + Math.random() * 9000);
-    const orderNumber = `ORD-${datePart}-${randomPart}`;
-
     const { data: order, error } = await supabase
       .from("orders")
-      .insert({
-        order_number: orderNumber,
-        profile_id: userId,
-        email: data.email,
-        shipping_address: data.shippingAddress,
-        billing_address: data.billingAddress ?? data.shippingAddress,
-        subtotal: data.subtotal,
-        shipping_cost: data.shippingCost,
-        tax_amount: data.taxAmount,
-        total: data.total,
-        notes: data.notes ?? null,
-      })
-      .select()
-      .single();
-
-    if (error || !order) throw new Error(error?.message ?? "Failed to create order");
-
-    // Resolve which fulfilment partner produces each line so webhook updates
-    // (tracking, production status) can target the right items later.
-    const productIds = [...new Set(data.items.map((i) => i.productId))];
-    const { data: productRows } = await supabase
-      .from("products")
-      .select("id, fulfillment_source_id")
-      .in("id", productIds);
-    const { data: defaultSource } = await supabase
-      .from("fulfillment_sources")
-      .select("id")
-      .eq("source_type", "inkthreadable")
+      .select("id, order_number, status, payment_status, payment_environment, fulfillment_status, external_order_id, metadata")
+      .eq("id", data.orderId)
+      .eq("profile_id", userId)
       .maybeSingle();
-    const sourceByProduct = new Map(
-      (productRows ?? []).map((p: any) => [p.id, p.fulfillment_source_id])
-    );
 
-    const orderItems = data.items.map((item) => ({
-      order_id: order.id,
-      product_id: item.productId,
-      variant_id: item.variantId ?? null,
-      fulfillment_source_id:
-        sourceByProduct.get(item.productId) ?? defaultSource?.id ?? null,
-      title: item.title,
-      variant_title: item.variantTitle ?? null,
-      quantity: item.quantity,
-      price: item.price,
-      total: item.price * item.quantity,
-      image: item.image ?? null,
-    }));
+    if (error) throw new Error(error.message);
+    if (!order) throw new Error("Order not found");
 
-
-    const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
-    if (itemsError) throw new Error(itemsError.message);
-
-    // Push the order to Inkthreadable for production. Never blocks checkout:
-    // failures are stored on the order and surfaced in the admin dashboard.
-    let fulfillment: { submitted: boolean; reason?: string } = {
-      submitted: false,
-      reason: "Not attempted",
-    };
-    try {
-      const { submitOrderToInkthreadable } = await import("@/lib/inkthreadable-api.server");
-      const result = await submitOrderToInkthreadable(order.id);
-      fulfillment = result.submitted
-        ? { submitted: true }
-        : { submitted: false, reason: result.reason };
-    } catch (error) {
-      fulfillment = {
-        submitted: false,
-        reason: error instanceof Error ? error.message : "Fulfilment submission failed",
-      };
+    if (!canCancelOrder(order as any)) {
+      throw new Error("This order is already in production and can no longer be cancelled.");
     }
 
-    return { ...order, fulfillment };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let refundId: string | null = null;
+
+    if (order.payment_status === "paid") {
+      const meta = (order.metadata && typeof order.metadata === "object" ? order.metadata : {}) as Record<string, unknown>;
+      const stripeSessionId = typeof meta["stripe_session_id"] === "string" ? meta["stripe_session_id"] : null;
+      if (stripeSessionId) {
+        const { createStripeClient } = await import("@/lib/stripe.server");
+        const env = (order as any).payment_environment === "sandbox" ? "sandbox" : "live";
+        const stripe = createStripeClient(env);
+        const session = await stripe.checkout.sessions.retrieve(stripeSessionId);
+        const paymentIntentId =
+          typeof session.payment_intent === "string"
+            ? session.payment_intent
+            : session.payment_intent?.id ?? null;
+        if (paymentIntentId) {
+          const refund = await stripe.refunds.create({ payment_intent: paymentIntentId });
+          refundId = refund.id;
+        }
+      }
+    }
+
+    const now = new Date().toISOString();
+    const { error: updateError } = await supabaseAdmin
+      .from("orders")
+      .update({
+        status: refundId ? "refunded" : "cancelled",
+        payment_status: refundId ? "refunded" : order.payment_status,
+        fulfillment_status: "cancelled",
+        cancelled_at: now,
+        cancellation_reason: data.reason?.trim() || "Cancelled by customer before production",
+        ...(refundId ? { refunded_at: now, stripe_refund_id: refundId } : {}),
+      } as never)
+      .eq("id", order.id);
+
+    if (updateError) throw new Error(updateError.message);
+    return { cancelled: true, refunded: Boolean(refundId), refundId };
   });

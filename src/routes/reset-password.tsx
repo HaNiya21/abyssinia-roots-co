@@ -18,13 +18,19 @@ export const Route = createFileRoute("/reset-password")({
 function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [done, setDone] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    await supabase.auth.updateUser({ password });
+    setErrorMsg(null);
+    const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
     setDone(true);
   };
 
@@ -36,6 +42,7 @@ function ResetPasswordPage() {
       ) : (
         <form onSubmit={handleSubmit} className="mt-8 space-y-4">
           <div className="grid gap-2"><Label htmlFor="password">New Password</Label><Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} /></div>
+          {errorMsg ? <p className="text-sm text-destructive">{errorMsg}</p> : null}
           <Button type="submit" className="w-full" disabled={loading}>{loading ? "Updating..." : "Update Password"}</Button>
         </form>
       )}

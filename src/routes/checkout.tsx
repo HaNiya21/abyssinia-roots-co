@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/hooks/useCart";
-import { useAuth } from "@/hooks/useAuth";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createOrderCheckoutSession } from "@/utils/payments.functions";
 
@@ -31,7 +30,6 @@ const TAX_RATE: number = 0;
 
 function CheckoutPage() {
   const { items, subtotal } = useCart();
-  const { user } = useAuth();
   const startCheckout = useServerFn(createOrderCheckoutSession);
   const [submitting, setSubmitting] = useState(false);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -80,7 +78,6 @@ function CheckoutPage() {
       const result = await startCheckout({
         data: {
           email,
-          ...(user?.id ? { userId: user.id } : {}),
           shippingAddress,
           items: lineItems,
           ...(notes ? { notes } : {}),

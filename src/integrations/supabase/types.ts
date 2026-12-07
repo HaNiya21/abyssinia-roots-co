@@ -417,11 +417,14 @@ export type Database = {
       orders: {
         Row: {
           billing_address: Json | null
+          cancellation_reason: string | null
+          cancelled_at: string | null
           created_at: string
           currency: string
           discount_amount: number
           email: string
           external_order_id: string | null
+          fulfillment_claim_token: string | null
           fulfillment_error: string | null
           fulfillment_status: string
           fulfillment_submitted_at: string | null
@@ -429,11 +432,14 @@ export type Database = {
           metadata: Json | null
           notes: string | null
           order_number: string
+          payment_environment: string
           payment_status: Database["public"]["Enums"]["payment_status"]
           profile_id: string | null
+          refunded_at: string | null
           shipping_address: Json | null
           shipping_cost: number
           status: Database["public"]["Enums"]["order_status"]
+          stripe_refund_id: string | null
           subtotal: number
           tax_amount: number
           total: number
@@ -442,11 +448,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           billing_address?: Json | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           currency?: string
           discount_amount?: number
           email: string
           external_order_id?: string | null
+          fulfillment_claim_token?: string | null
           fulfillment_error?: string | null
           fulfillment_status?: string
           fulfillment_submitted_at?: string | null
@@ -454,11 +463,14 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number: string
+          payment_environment?: string
           payment_status?: Database["public"]["Enums"]["payment_status"]
           profile_id?: string | null
+          refunded_at?: string | null
           shipping_address?: Json | null
           shipping_cost?: number
           status?: Database["public"]["Enums"]["order_status"]
+          stripe_refund_id?: string | null
           subtotal?: number
           tax_amount?: number
           total?: number
@@ -466,11 +478,14 @@ export type Database = {
         }
         Update: {
           billing_address?: Json | null
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           created_at?: string
           currency?: string
           discount_amount?: number
           email?: string
           external_order_id?: string | null
+          fulfillment_claim_token?: string | null
           fulfillment_error?: string | null
           fulfillment_status?: string
           fulfillment_submitted_at?: string | null
@@ -478,11 +493,14 @@ export type Database = {
           metadata?: Json | null
           notes?: string | null
           order_number?: string
+          payment_environment?: string
           payment_status?: Database["public"]["Enums"]["payment_status"]
           profile_id?: string | null
+          refunded_at?: string | null
           shipping_address?: Json | null
           shipping_cost?: number
           status?: Database["public"]["Enums"]["order_status"]
+          stripe_refund_id?: string | null
           subtotal?: number
           tax_amount?: number
           total?: number
@@ -864,6 +882,28 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       wishlists: {
         Row: {
           created_at: string
@@ -906,9 +946,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "moderator" | "user"
       fulfillment_source_type:
         | "own_brand"
         | "inkthreadable"
@@ -1056,6 +1103,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "moderator", "user"],
       fulfillment_source_type: [
         "own_brand",
         "inkthreadable",

@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 
 const checkoutInputSchema = z.object({
   email: z.string().email(),
-  userId: z.string().uuid().optional(),
   shippingAddress: z.record(z.any()),
   billingAddress: z.record(z.any()).optional(),
   items: z
@@ -26,6 +26,17 @@ const checkoutInputSchema = z.object({
   environment: z.enum(["sandbox", "live"]),
 });
 
+/** Resolves the authenticated Supabase user ID from the request bearer token, if present. */
+async function resolveVerifiedUserId(): Promise<string | undefined> {
+  const authHeader = getRequestHeader("authorization");
+  if (!authHeader?.startsWith("Bearer ")) return undefined;
+  const token = authHeader.slice(7).trim();
+  if (!token) return undefined;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  if (error || !data?.user?.id) return undefined;
+  return data.user.id;
+}
 async function resolveOrCreateCustomer(
   stripe: ReturnType<typeof createStripeClient>,
   options: { email?: string; userId?: string },
@@ -44,7 +55,7 @@ async function resolveOrCreateCustomer(
     const existing = await stripe.customers.list({ email: options.email, limit: 1 });
     const customer = existing.data[0];
     if (customer) {
-      if (options.userId && customer.metadata?.["userId"] !== options.userId) {
+      if (options.userId && !customer.metadata?.["userId"]) {
         await stripe.customers.update(customer.id, {
           metadata: { ...customer.metadata, userId: options.userId },
         });
@@ -70,6 +81,7 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
       const { assertPurchasable } = await import("@/lib/purchasing.server");
       await assertPurchasable(data.items);
 
+      const verifiedUserId = await resolveVerifiedUserId();
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
       const productIds = [...new Set(data.items.map((i) => i.productId))];
@@ -130,7 +142,7 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
         .from("orders")
         .insert({
           order_number: orderNumber,
-          profile_id: data.userId ?? null,
+          profile_id: verifiedUserId ?? null,
           email: data.email,
           shipping_address: data.shippingAddress,
           billing_address: data.billingAddress ?? data.shippingAddress,
@@ -140,6 +152,7 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
           total,
           status: "pending",
           payment_status: "pending",
+          payment_environment: data.environment,
           notes: data.notes ?? null,
         } as never)
         .select("id")
@@ -159,7 +172,7 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
       const stripe = createStripeClient(data.environment);
       const customerId = await resolveOrCreateCustomer(stripe, {
         email: data.email,
-        ...(data.userId ? { userId: data.userId } : {}),
+        ...(verifiedUserId ? { userId: verifiedUserId } : {}),
       });
 
       const description =
@@ -186,13 +199,18 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
         metadata: {
           orderId,
           orderNumber,
-          ...(data.userId ? { userId: data.userId } : {}),
+          ...(verifiedUserId ? { userId: verifiedUserId } : {}),
         },
       });
 
       if (!session.client_secret) {
         throw new Error("Payment session did not return a client secret");
       }
+
+      await supabaseAdmin
+        .from("orders")
+        .update({ metadata: { stripe_session_id: session.id } } as never)
+        .eq("id", orderId);
 
       return { clientSecret: session.client_secret, orderId, orderNumber };
     } catch (error) {
@@ -208,6 +226,8 @@ type ConfirmReturnResult =
       orderNumber?: string;
       email?: string;
       submitted?: boolean;
+      simulated?: boolean;
+      isOwner?: boolean;
     }
   | { error: string };
 
@@ -222,10 +242,13 @@ export const confirmCheckoutReturn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<ConfirmReturnResult> => {
     try {
+      const verifiedUserId = await resolveVerifiedUserId();
       const stripe = createStripeClient(data.environment as StripeEnv);
       const session = await stripe.checkout.sessions.retrieve(data.sessionId);
       const orderId = session.metadata?.["orderId"];
       const orderNumber = session.metadata?.["orderNumber"];
+      const sessionUserId = session.metadata?.["userId"];
+      const isOwner = Boolean(verifiedUserId && sessionUserId && verifiedUserId === sessionUserId);
 
       if (session.payment_status === "paid" || session.payment_status === "no_payment_required") {
         if (orderId) {
@@ -238,12 +261,15 @@ export const confirmCheckoutReturn = createServerFn({ method: "POST" })
             orderNumber: fulfilled.orderNumber,
             email: fulfilled.email,
             submitted: fulfilled.submitted,
+            ...(fulfilled.simulated ? { simulated: true } : {}),
+            isOwner,
           };
         }
         return {
           paid: true,
           paymentStatus: session.payment_status,
           ...(orderNumber ? { orderNumber } : {}),
+          isOwner,
         };
       }
 
