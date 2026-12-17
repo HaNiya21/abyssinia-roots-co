@@ -14,3 +14,5 @@
 - [x] Replace the eight remaining White tote photos using the approved Jump Rope studio style and original artwork.
 - [x] Verify all nine tote pictures in Hats & Bags, Shop All, search and their product pages, including White/Black switching.
 - [x] Restore the original male model on the homepage wearing the PDF Addis Tricolor design; verify desktop, tablet, phone and Shop Now navigation.
+
+- [x] Show shirts, the sweatshirt and some totes on the male and female models, switch to the product-only picture when a color is picked, and check the listings and categories.

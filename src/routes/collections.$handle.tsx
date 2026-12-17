@@ -36,12 +36,15 @@ function CollectionPage() {
   const image =
     collection?.image ?? products[0]?.product_images?.[0]?.url;
 
+  // Portrait model covers sit beside the title on wide screens so the title never covers a face.
+  const modelCover = typeof image === "string" && image.includes("-model-");
+
   return (
     <div>
-      <div className="relative h-64 md:h-80">
-        {image && <img src={image} alt={collection?.title ?? "Collection"} fetchPriority="high" width={1280} height={320} className="h-full w-full object-cover" />}
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white">
+      <div className="relative h-64 bg-foreground md:h-80">
+        {image && <img src={image} alt={collection?.title ?? "Collection"} fetchPriority="high" width={1280} height={320} className={`h-full w-full object-cover ${modelCover ? "object-[center_14%] md:ml-auto md:w-1/2 md:object-[center_10%]" : ""}`} />}
+        <div className={`absolute inset-0 bg-black/40 ${modelCover ? "md:hidden" : ""}`} />
+        <div className={`absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white ${modelCover ? "md:right-1/2" : ""}`}>
           <h1 className="font-serif text-3xl font-semibold md:text-5xl">{collection?.title ?? "Collection"}</h1>
           {collection?.description && (
             <p className="mt-3 max-w-xl text-white/90">{collection.description}</p>

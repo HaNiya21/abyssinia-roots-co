@@ -6,7 +6,7 @@ import { Heart, Minus, Plus, Star, Truck } from "lucide-react";
 import { getProductByHandle } from "@/lib/products.functions";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
-import { defaultImageColor, imageForColor } from "@/lib/product-images";
+import { defaultImageColor, firstProductOnlyImage, imageForColor } from "@/lib/product-images";
 import { purchaseAllowed, SUPPLIER_TOTE_COLORS } from "@/lib/purchasing";
 
 const productQuery = (handle: string) =>
@@ -149,7 +149,7 @@ function ProductPage() {
 
   const images = useMemo(() => {
     const list = (product.product_images ?? [])
-      .filter((i: any) => !handle.endsWith("-tote") || i.alt_text?.startsWith("Color: "))
+      .filter((i: any) => !handle.endsWith("-tote") || i.alt_text?.startsWith("Color: ") || i.alt_text?.startsWith("Model: "))
       .slice()
       .sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
       .map((i: any) => i.url as string);
@@ -183,12 +183,19 @@ function ProductPage() {
   );
   const [size, setSize] = useState<string | undefined>(sizes[0]?.option1 ?? sizes[0]?.title);
   const [activeImage, setActiveImage] = useState(images[0]);
+  // The cover (a model photo where one exists) stays until the shopper picks a color.
+  const [colorPicked, setColorPicked] = useState(false);
 
-  // Show the photo of the selected fabric color when one exists.
+  // Once a color is picked, show the product on its own in that fabric color.
   useEffect(() => {
+    if (!colorPicked) {
+      setActiveImage(images[0]);
+      return;
+    }
     const mock = color ? COLOR_MOCKUPS[handle]?.[color] : undefined;
-    setActiveImage(imageForColor(product.product_images ?? [], color, mock ?? images[0]));
-  }, [color, handle, images, product.product_images]);
+    const productOnly = firstProductOnlyImage(product.product_images ?? []) ?? images[0];
+    setActiveImage(imageForColor(product.product_images ?? [], color, mock ?? productOnly));
+  }, [color, colorPicked, handle, images, product.product_images]);
 
   const variant =
     sizes.find((v) => (v.option1 ?? v.title) === size) ?? sizes[0] ?? variants[0];
@@ -222,7 +229,7 @@ function ProductPage() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="min-w-0 flex flex-col gap-4">
           <div className="aspect-[3/4] overflow-hidden rounded-lg bg-muted">
-            <img src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className={`h-full w-full ${handle.endsWith("-doormat") ? "object-contain" : "object-cover"}`} />
+            <img key={activeImage} src={activeImage} alt={product.title} width={1104} height={1472} fetchPriority="high" className={`h-full w-full animate-in fade-in duration-500 ${handle.endsWith("-doormat") ? "object-contain" : "object-cover"}`} />
           </div>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {images.map((img: string) => (
@@ -268,7 +275,10 @@ function ProductPage() {
                 {colors.map((c) => (
                   <button
                     key={c}
-                    onClick={() => setColor(c)}
+                    onClick={() => {
+                      setColor(c);
+                      setColorPicked(true);
+                    }}
                     aria-label={c}
                     title={c}
                     className={`h-9 w-9 rounded-full border border-border ring-offset-2 ring-offset-background transition ${color === c ? "ring-2 ring-primary" : "hover:ring-2 hover:ring-border"}`}

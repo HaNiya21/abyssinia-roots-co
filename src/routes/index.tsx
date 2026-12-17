@@ -9,6 +9,10 @@ import { listCollections } from "@/lib/collections.functions";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import ourHomeDoormatImg from "@/assets/design-drafts/our-home-sublimation-mockup.png.asset.json";
 import homepageModel from "@/assets/design-drafts/homepage-addis-model.jpg.asset.json";
+import jumpRopeModel from "@/assets/design-drafts/gemed-jump-rope-tee-model-black.jpg.asset.json";
+import wheelToyModel from "@/assets/design-drafts/wheel-toy-tee-model-black.jpg.asset.json";
+import clappingGameModel from "@/assets/design-drafts/clapping-game-tee-model-black.jpg.asset.json";
+import marblesModel from "@/assets/design-drafts/biy-marbles-tee-model-black.jpg.asset.json";
 
 const collectionsQuery = queryOptions({ queryKey: ["storefront-collections"], queryFn: () => listCollections() });
 
@@ -28,10 +32,10 @@ export const Route = createFileRoute("/")({
 });
 
 const featuredProducts = [
-  { id: "1", handle: "gemed-jump-rope-tee", title: "ገመድ Jump Rope Tee", price: 24.99, image: "/images/products/jump-rope-tee.jpg", badge: "New" },
-  { id: "2", handle: "wheel-toy-tee", title: "ተሽከርካሪ Wheel Toy Tee", price: 24.99, image: "/images/products/wheel-toy-tee.jpg", badge: "New" },
-  { id: "3", handle: "clapping-game-tee", title: "ጨዋታ Clapping Game Tee", price: 24.99, image: "/images/products/clapping-game-tee.jpg" },
-  { id: "4", handle: "biy-marbles-tee", title: "ብይ Marbles Tee", price: 24.99, image: "/images/products/kids-marbles-tee.jpg" },
+  { id: "1", handle: "gemed-jump-rope-tee", title: "ገመድ Jump Rope Tee", price: 24.99, image: jumpRopeModel.url, badge: "New" },
+  { id: "2", handle: "wheel-toy-tee", title: "ተሽከርካሪ Wheel Toy Tee", price: 24.99, image: wheelToyModel.url, badge: "New" },
+  { id: "3", handle: "clapping-game-tee", title: "ጨዋታ Clapping Game Tee", price: 24.99, image: clappingGameModel.url },
+  { id: "4", handle: "biy-marbles-tee", title: "ብይ Marbles Tee", price: 24.99, image: marblesModel.url },
 ];
 
 const doormatProducts = [
