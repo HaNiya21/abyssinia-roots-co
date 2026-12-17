@@ -8,6 +8,7 @@ import peaceDoormatImg from "@/assets/design-drafts/peace-sublimation-mockup.png
 import { listCollections } from "@/lib/collections.functions";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import ourHomeDoormatImg from "@/assets/design-drafts/our-home-sublimation-mockup.png.asset.json";
+import homepageModel from "@/assets/design-drafts/homepage-addis-model.jpg.asset.json";
 
 const collectionsQuery = queryOptions({ queryKey: ["storefront-collections"], queryFn: () => listCollections() });
 
@@ -45,19 +46,19 @@ function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative h-[70vh] min-h-[500px]">
+      <section className="relative overflow-hidden bg-foreground lg:h-[70vh] lg:min-h-[600px]">
         <img
-          src="/images/products/wheel-toy-tee.jpg"
+          src={homepageModel.url}
           fetchPriority="high"
-          width={1200}
-          height={1600}
-          alt="Abyssinia Roots & Co. hero"
-          className="absolute inset-0 h-full w-full object-cover"
+          width={1792}
+          height={1008}
+          alt="Original male model wearing the Addis Tricolor t-shirt design from our collection"
+          className="h-[380px] w-full object-cover object-[72%_top] sm:h-[460px] lg:absolute lg:inset-0 lg:h-full lg:object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/45 to-black/20" />
-        <div className="absolute inset-0 flex items-center">
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-black/70 via-black/35 to-transparent lg:block" />
+        <div className="relative flex items-center py-10 lg:absolute lg:inset-0 lg:py-0">
           <div className="mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-8">
-            <div className="max-w-2xl text-white">
+            <div className="max-w-2xl text-white lg:max-w-[50%]">
               <p className="text-sm font-medium uppercase tracking-widest text-gold">New Collection</p>
               <h1 className="mt-4 font-serif text-4xl font-semibold leading-tight md:text-6xl lg:text-7xl">
                 Rooted in Heritage. <br /> Designed for Today.

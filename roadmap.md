@@ -13,3 +13,4 @@
 - [x] Block test-mode payment creation, confirmation and webhook processing; verify live payments remain allowed.
 - [x] Replace the eight remaining White tote photos using the approved Jump Rope studio style and original artwork.
 - [x] Verify all nine tote pictures in Hats & Bags, Shop All, search and their product pages, including White/Black switching.
+- [x] Restore the original male model on the homepage wearing the PDF Addis Tricolor design; verify desktop, tablet, phone and Shop Now navigation.
