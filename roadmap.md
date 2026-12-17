@@ -16,3 +16,5 @@
 - [x] Restore the original male model on the homepage wearing the PDF Addis Tricolor design; verify desktop, tablet, phone and Shop Now navigation.
 
 - [x] Show shirts, the sweatshirt and some totes on the male and female models, switch to the product-only picture when a color is picked, and check the listings and categories.
+
+- [x] Add Addis Monochrome, Addis Tricolor and both 90s Cassette sweatshirts with model covers, 28 color previews and the Off White / White ordering rule; verify listings, color switching and add to cart.

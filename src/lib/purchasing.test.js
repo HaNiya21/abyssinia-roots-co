@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { purchaseAllowed, CONFIRMED_TOTE_SKUS, CONFIRMED_GD066_SKUS } from "./purchasing";
+import { purchaseAllowed, CONFIRMED_TOTE_SKUS, CONFIRMED_GD066_SKUS, GD066_SWEATSHIRT_HANDLES } from "./purchasing";
 
 test("missing account credentials block purchases across the storefront", () => {
   expect(purchaseAllowed(false, "addis-tricolor-tote", "Midnight Blue")).toBe(false);
@@ -55,4 +55,24 @@ test("GD066 preview colors, unconfirmed sizes and mismatched codes cannot be ord
 
 test("GD066 purchases still require store account credentials", () => {
   expect(purchaseAllowed(false, "jazz-monochrome-sweatshirt", "Off White", "GD066-OFW-M")).toBe(false);
+});
+
+
+test("every GD066 sweatshirt design orders only Off White and White in S through XL", () => {
+  expect(GD066_SWEATSHIRT_HANDLES).toEqual([
+    "jazz-monochrome-sweatshirt",
+    "addis-monochrome-sweatshirt",
+    "addis-tricolor-sweatshirt",
+    "cassette-monochrome-sweatshirt",
+    "cassette-retro-sweatshirt",
+  ]);
+  for (const handle of GD066_SWEATSHIRT_HANDLES) {
+    expect(purchaseAllowed(true, handle, "Off White", "GD066-OFW-S")).toBe(true);
+    expect(purchaseAllowed(true, handle, "White", "GD066-WHI-XL")).toBe(true);
+    expect(purchaseAllowed(true, handle, "Black", "GD066-BLK-M")).toBe(false);
+    expect(purchaseAllowed(true, handle, "Black")).toBe(false);
+    expect(purchaseAllowed(true, handle, "White", "GD066-WHI-2XL")).toBe(false);
+    expect(purchaseAllowed(false, handle, "Off White", "GD066-OFW-M")).toBe(false);
+  }
+  expect(purchaseAllowed(true, "wheel-toy-sweatshirt", "White", "GD066-WHI-M")).toBe(false);
 });

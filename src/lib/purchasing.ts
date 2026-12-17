@@ -21,10 +21,19 @@ export const CONFIRMED_GD066_SKUS: Record<string, string[]> = {
   White: ["S", "M", "L", "XL"].map((size) => `GD066-WHI-${size}`),
 };
 
+// Every design printed on the GD066 crewneck shares the garment's owner-confirmed color and size codes.
+export const GD066_SWEATSHIRT_HANDLES = [
+  "jazz-monochrome-sweatshirt",
+  "addis-monochrome-sweatshirt",
+  "addis-tricolor-sweatshirt",
+  "cassette-monochrome-sweatshirt",
+  "cassette-retro-sweatshirt",
+];
+
 export function purchaseAllowed(credentialsReady: boolean, handle: string, color?: string | null, supplierCode?: string | null): boolean {
   if (!credentialsReady) return false;
   // Only exact owner-confirmed variant mappings can be ordered.
-  if (handle === "jazz-monochrome-sweatshirt") {
+  if (GD066_SWEATSHIRT_HANDLES.includes(handle)) {
     return Boolean(color && supplierCode && CONFIRMED_GD066_SKUS[color]?.includes(supplierCode));
   }
   return handle.endsWith("-tote") && Boolean(color && supplierCode && CONFIRMED_TOTE_SKUS[color] === supplierCode);
