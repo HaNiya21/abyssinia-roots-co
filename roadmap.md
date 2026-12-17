@@ -11,3 +11,5 @@
 - [x] Add a human mockup of the tote and verify both photos on the product page.
 - [x] Delete the two existing test-address orders without changing other order records.
 - [x] Block test-mode payment creation, confirmation and webhook processing; verify live payments remain allowed.
+- [x] Replace the eight remaining White tote photos using the approved Jump Rope studio style and original artwork.
+- [x] Verify all nine tote pictures in Hats & Bags, Shop All, search and their product pages, including White/Black switching.
