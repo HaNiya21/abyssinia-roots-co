@@ -1,3 +1,13 @@
+export const TEST_PAYMENTS_DISABLED_MESSAGE =
+  "Test payments are disabled. Please use the live store checkout.";
+
+/** Only live payments can create or confirm an order payment. */
+export function canAcceptPaymentEnvironment(
+  paymentEnvironment: string | null | undefined,
+): boolean {
+  return paymentEnvironment === "live";
+}
+
 const NON_CANCELLABLE_ORDER_STATUSES = new Set(["cancelled", "refunded", "shipped", "delivered"]);
 const NON_CANCELLABLE_FULFILLMENT_STATUSES = new Set([
   "submitted",

@@ -9,3 +9,5 @@
 - [x] Test ordering restrictions, preview switching, and the new product page.
 - [x] Fix the Gemed Jump Rope Tote studio photo so the whole White bag is clearly visible with exact original artwork.
 - [x] Add a human mockup of the tote and verify both photos on the product page.
+- [x] Delete the two existing test-address orders without changing other order records.
+- [x] Block test-mode payment creation, confirmation and webhook processing; verify live payments remain allowed.

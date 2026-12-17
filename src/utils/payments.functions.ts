@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
+import {
+  canAcceptPaymentEnvironment,
+  TEST_PAYMENTS_DISABLED_MESSAGE,
+} from "@/lib/order-rules";
 
 const checkoutInputSchema = z.object({
   email: z.string().email(),
@@ -78,6 +82,10 @@ export const createOrderCheckoutSession = createServerFn({ method: "POST" })
   .inputValidator((input) => checkoutInputSchema.parse(input))
   .handler(async ({ data }): Promise<OrderCheckoutResult> => {
     try {
+      if (!canAcceptPaymentEnvironment(data.environment)) {
+        return { error: TEST_PAYMENTS_DISABLED_MESSAGE };
+      }
+
       const { assertPurchasable } = await import("@/lib/purchasing.server");
       await assertPurchasable(data.items);
 
@@ -242,6 +250,10 @@ export const confirmCheckoutReturn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }): Promise<ConfirmReturnResult> => {
     try {
+      if (!canAcceptPaymentEnvironment(data.environment)) {
+        return { error: TEST_PAYMENTS_DISABLED_MESSAGE };
+      }
+
       const verifiedUserId = await resolveVerifiedUserId();
       const stripe = createStripeClient(data.environment as StripeEnv);
       const session = await stripe.checkout.sessions.retrieve(data.sessionId);

@@ -1,5 +1,16 @@
 import { test, expect } from "bun:test";
-import { canCancelOrder, isFulfilledOrShipped, shouldSubmitToRealSupplier } from "./order-rules";
+import {
+  canAcceptPaymentEnvironment,
+  canCancelOrder,
+  isFulfilledOrShipped,
+  shouldSubmitToRealSupplier,
+} from "./order-rules";
+
+test("accepts live payments and blocks test payments", () => {
+  expect(canAcceptPaymentEnvironment("live")).toBe(true);
+  expect(canAcceptPaymentEnvironment("sandbox")).toBe(false);
+  expect(canAcceptPaymentEnvironment(null)).toBe(false);
+});
 
 test("allows cancellation before production starts", () => {
   expect(canCancelOrder({ status: "confirmed", fulfillment_status: "unfulfilled", external_order_id: null })).toBe(true);

@@ -1,6 +1,10 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { submitOrderToInkthreadable } from "@/lib/inkthreadable-api.server";
-import { shouldSubmitToRealSupplier } from "@/lib/order-rules";
+import {
+  canAcceptPaymentEnvironment,
+  shouldSubmitToRealSupplier,
+  TEST_PAYMENTS_DISABLED_MESSAGE,
+} from "@/lib/order-rules";
 
 export async function markOrderPaidAndFulfill(
   orderId: string,
@@ -22,6 +26,9 @@ export async function markOrderPaidAndFulfill(
 
   if (error || !order) {
     throw new Error("Order not found");
+  }
+  if (!canAcceptPaymentEnvironment(order.payment_environment)) {
+    throw new Error(TEST_PAYMENTS_DISABLED_MESSAGE);
   }
 
   const existingMeta =

@@ -5,9 +5,14 @@ import {
   markOrderPaymentFailed,
   markOrderRefunded,
 } from "@/lib/order-fulfillment.server";
+import { canAcceptPaymentEnvironment } from "@/lib/order-rules";
 
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
+  if (!canAcceptPaymentEnvironment(env)) {
+    console.log("Ignoring test payment event because test payments are disabled:", event.type);
+    return;
+  }
 
   switch (event.type) {
     case "checkout.session.completed": {
