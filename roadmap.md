@@ -18,3 +18,5 @@
 - [x] Show shirts, the sweatshirt and some totes on the male and female models, switch to the product-only picture when a color is picked, and check the listings and categories.
 
 - [x] Add Addis Monochrome, Addis Tricolor and both 90s Cassette sweatshirts with model covers, 28 color previews and the Off White / White ordering rule; verify listings, color switching and add to cart.
+
+- [x] Turn the front page picture into a four-picture slideshow (guy in tee, gal with tote, guy in Jazz sweatshirt, cup) with pause and picture buttons; verify on desktop and phone.

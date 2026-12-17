@@ -2,13 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CollectionCard } from "@/components/CollectionCard";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Truck, ShieldCheck, Leaf } from "lucide-react";
+import { ArrowRight, Truck, ShieldCheck, Leaf, Pause, Play } from "lucide-react";
 import welcomeDoormatImg from "@/assets/design-drafts/welcome-doormat-inkthreadable.png.asset.json";
 import peaceDoormatImg from "@/assets/design-drafts/peace-sublimation-mockup.png.asset.json";
 import { listCollections } from "@/lib/collections.functions";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import ourHomeDoormatImg from "@/assets/design-drafts/our-home-sublimation-mockup.png.asset.json";
 import homepageModel from "@/assets/design-drafts/homepage-addis-model.jpg.asset.json";
+import homepageTote from "@/assets/design-drafts/homepage-tote-woman.jpg.asset.json";
+import homepageSweatshirt from "@/assets/design-drafts/homepage-jazz-sweatshirt-man.jpg.asset.json";
+import homepageCup from "@/assets/design-drafts/homepage-addis-cup.jpg.asset.json";
+import { useEffect, useState } from "react";
 import jumpRopeModel from "@/assets/design-drafts/gemed-jump-rope-tee-model-black.jpg.asset.json";
 import wheelToyModel from "@/assets/design-drafts/wheel-toy-tee-model-black.jpg.asset.json";
 import clappingGameModel from "@/assets/design-drafts/clapping-game-tee-model-black.jpg.asset.json";
@@ -44,22 +48,49 @@ const doormatProducts = [
   { id: "dm-3", handle: "our-home-doormat", title: "ቤታችን Our Home Doormat", price: 34.99, image: ourHomeDoormatImg.url, badge: "New" },
 ];
 
+const heroSlides = [
+  { name: "Addis Tricolor tee", image: homepageModel.url, alt: "Original male model wearing the Addis Tricolor t-shirt design from our collection" },
+  { name: "Jazz Mosaic tote", image: homepageTote.url, alt: "Woman holding the Jazz Mosaic tote bag" },
+  { name: "Jazz Monochrome sweatshirt", image: homepageSweatshirt.url, alt: "Original male model wearing the Jazz Monochrome Sweatshirt" },
+  { name: "Addis Monochrome cup", image: homepageCup.url, alt: "Addis Monochrome cup on a wooden table" },
+];
+
 function HomePage() {
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  // Decided after mount: the server cannot read the visitor's motion setting.
+  useEffect(() => {
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => setSlideIndex((i) => (i + 1) % heroSlides.length), 5000);
+    return () => clearInterval(id);
+  }, [playing]);
+
   const { data: catalogCollections } = useSuspenseQuery(collectionsQuery);
   const collections = catalogCollections.filter((collection) => ["apparel", "hats-bags", "home-living", "amharic-collection"].includes(collection.handle));
   return (
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden bg-foreground lg:h-[70vh] lg:min-h-[600px]">
-        <img
-          src={homepageModel.url}
-          fetchPriority="high"
-          width={1792}
-          height={1008}
-          alt="Original male model wearing the Addis Tricolor t-shirt design from our collection"
-          className="h-[380px] w-full object-cover object-[72%_top] sm:h-[460px] lg:absolute lg:inset-0 lg:h-full lg:object-center"
-        />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-black/70 via-black/35 to-transparent lg:block" />
+        <div className="relative h-[380px] sm:h-[460px] lg:absolute lg:inset-0 lg:h-auto">
+          {heroSlides.map((slide, i) => (
+            <img
+              key={slide.name}
+              src={slide.image}
+              {...(i === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+              width={1792}
+              height={1008}
+              alt={slide.alt}
+              aria-hidden={i !== slideIndex}
+              className={`absolute inset-0 h-full w-full object-cover object-[72%_top] transition-opacity duration-1000 lg:object-[center_15%] ${i === slideIndex ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-black/70 via-black/35 to-transparent lg:block" />
+        </div>
         <div className="relative flex items-center py-10 lg:absolute lg:inset-0 lg:py-0">
           <div className="mx-auto w-full max-w-7xl px-4 md:px-6 lg:px-8">
             <div className="max-w-2xl text-white lg:max-w-[50%]">
@@ -78,6 +109,31 @@ function HomePage() {
                 <Button asChild size="lg" variant="outline" className="border-2 border-white bg-white/10 text-white backdrop-blur-sm hover:bg-white/20 hover:text-white">
                   <Link to="/collections/$handle" params={{ handle: "amharic-collection" }}>Explore Amharic</Link>
                 </Button>
+              </div>
+              <div className="mt-8 flex items-center gap-3" role="group" aria-label="Front page pictures">
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-white/10 text-white hover:bg-white/20"
+                >
+                  {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                  <span className="sr-only">{playing ? "Pause pictures" : "Play pictures"}</span>
+                </button>
+                {heroSlides.map((slide, i) => (
+                  <button
+                    key={slide.name}
+                    type="button"
+                    aria-label={`Show ${slide.name}`}
+                    aria-current={i === slideIndex}
+                    onClick={() => {
+                      setSlideIndex(i);
+                      setPlaying(false);
+                    }}
+                    className="flex h-9 w-6 items-center justify-center"
+                  >
+                    <span className={`h-2 rounded-full transition-all ${i === slideIndex ? "w-6 bg-white" : "w-2 bg-white/50"}`} />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
