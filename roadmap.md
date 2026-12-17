@@ -20,3 +20,4 @@
 - [x] Add Addis Monochrome, Addis Tricolor and both 90s Cassette sweatshirts with model covers, 28 color previews and the Off White / White ordering rule; verify listings, color switching and add to cart.
 
 - [x] Turn the front page picture into a four-picture slideshow (guy in tee, gal with tote, guy in Jazz sweatshirt, cup) with pause and picture buttons; verify on desktop and phone.
+- [x] Confirm Silver and White GD066 SKUs in S through XL for the Jazz and both Addis sweatshirts; keep other colors preview-only and verify ordering.

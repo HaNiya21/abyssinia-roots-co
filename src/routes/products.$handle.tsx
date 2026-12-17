@@ -7,7 +7,7 @@ import { getProductByHandle } from "@/lib/products.functions";
 import { useCart } from "@/hooks/useCart";
 import { toast } from "sonner";
 import { defaultImageColor, firstProductOnlyImage, imageForColor } from "@/lib/product-images";
-import { GD066_SWEATSHIRT_HANDLES, purchaseAllowed, SUPPLIER_TOTE_COLORS } from "@/lib/purchasing";
+import { GD066_SILVER_WHITE_HANDLES, GD066_SWEATSHIRT_HANDLES, purchaseAllowed, SUPPLIER_TOTE_COLORS } from "@/lib/purchasing";
 
 const productQuery = (handle: string) =>
   queryOptions({
@@ -57,6 +57,7 @@ const FABRIC_COLORS: Record<string, string> = {
   "Teal Monstera": "#94adaf",
   "Off White": "#eee9dc",
   "Ash Grey": "#d1d0cb",
+  Silver: "#d1d0cb",
   "Brown Savana": "#685849",
   Cement: "#a7a7a3",
   Charcoal: "#4c4c49",
@@ -335,7 +336,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : GD066_SWEATSHIRT_HANDLES.includes(handle) ? "This color is preview only. Choose Off White or White in S, M, L, or XL to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : GD066_SILVER_WHITE_HANDLES.includes(handle) ? "This color is preview only. Choose Silver or White in S, M, L, or XL to purchase." : GD066_SWEATSHIRT_HANDLES.includes(handle) ? "This color is preview only. Choose Off White or White in S, M, L, or XL to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />
