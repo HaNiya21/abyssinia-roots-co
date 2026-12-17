@@ -336,7 +336,7 @@ function ProductPage() {
             </Button>
           </div>
 
-          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : GD066_SILVER_WHITE_HANDLES.includes(handle) ? "This color is preview only. Choose Silver or White in S, M, L, or XL to purchase." : GD066_SWEATSHIRT_HANDLES.includes(handle) ? "This color is preview only. Choose Off White or White in S, M, L, or XL to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
+          {!canPurchase && <p className="mt-3 text-sm text-muted-foreground">{!product.purchasingAvailable ? "Purchasing is temporarily unavailable. You can still browse all designs and colors." : handle === "jazz-monochrome-tote" ? "This color is preview only. Choose White to purchase the Jazz Portrait Tote." : handle.endsWith("-tote") ? "This color is preview only. Choose Stem Green, Sky Blue, White, Caribbean Blue, or Natural Raw to purchase." : GD066_SILVER_WHITE_HANDLES.includes(handle) ? "This color is preview only. Choose Silver or White in S, M, L, or XL to purchase." : GD066_SWEATSHIRT_HANDLES.includes(handle) ? "This color is preview only. Choose Off White or White in S, M, L, or XL to purchase." : "Preview only — ordering will open once the store confirms this product’s Inkthreadable SKU."}</p>}
 
           <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Truck className="h-4 w-4" />

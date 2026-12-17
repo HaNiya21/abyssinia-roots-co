@@ -49,5 +49,6 @@ export function purchaseAllowed(credentialsReady: boolean, handle: string, color
       : CONFIRMED_GD066_CASSETTE_SKUS;
     return Boolean(color && supplierCode && confirmedSkus[color]?.includes(supplierCode));
   }
+  if (handle === "jazz-monochrome-tote" && color !== "White") return false;
   return handle.endsWith("-tote") && Boolean(color && supplierCode && CONFIRMED_TOTE_SKUS[color] === supplierCode);
 }

@@ -21,3 +21,4 @@
 
 - [x] Turn the front page picture into a four-picture slideshow (guy in tee, gal with tote, guy in Jazz sweatshirt, cup) with pause and picture buttons; verify on desktop and phone.
 - [x] Confirm Silver and White GD066 SKUs in S through XL for the Jazz and both Addis sweatshirts; keep other colors preview-only and verify ordering.
+- [x] Verify both Addis totes use the five confirmed no-size STAU773 codes and restrict Jazz Portrait Tote to White across purchasing paths.

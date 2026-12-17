@@ -6,7 +6,7 @@ test("missing account credentials block purchases across the storefront", () => 
   expect(purchaseAllowed(false, "habesha-heritage-tee", "White")).toBe(false);
 });
 
-test("all totes allow only the five supplier-confirmed colors", () => {
+test("both Addis totes and unchanged tote designs allow the five confirmed color-only SKUs", () => {
   for (const handle of ["addis-tricolor-tote", "addis-monochrome-tote", "wheel-toy-tote"]) {
     for (const color of ["Stem Green", "Sky Blue", "White", "Caribbean Blue", "Natural Raw"]) {
       expect(purchaseAllowed(true, handle, color, CONFIRMED_TOTE_SKUS[color])).toBe(true);
@@ -17,6 +17,17 @@ test("all totes allow only the five supplier-confirmed colors", () => {
     }
     expect(purchaseAllowed(true, handle)).toBe(false);
   }
+});
+
+test("Jazz Portrait Tote orders only White with its exact no-size SKU", () => {
+  expect(purchaseAllowed(true, "jazz-monochrome-tote", "White", "STAU773-WHI")).toBe(true);
+  expect(purchaseAllowed(false, "jazz-monochrome-tote", "White", "STAU773-WHI")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-tote", "White", "STAU773-WHI-M")).toBe(false);
+  expect(purchaseAllowed(true, "jazz-monochrome-tote", "White", "STAU773")).toBe(false);
+  for (const [color, sku] of Object.entries(CONFIRMED_TOTE_SKUS)) {
+    if (color !== "White") expect(purchaseAllowed(true, "jazz-monochrome-tote", color, sku)).toBe(false);
+  }
+  expect(purchaseAllowed(true, "jazz-monochrome-tote", "Black", "STAU773-BLK")).toBe(false);
 });
 
 test("unconfirmed shirts and excluded product types remain preview-only", () => {
